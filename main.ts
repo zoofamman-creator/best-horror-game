@@ -1,4 +1,4 @@
-// Hollow Ward: the hand-in program (Node 22, standard library only). It copies the playable game (game/) and the
+// Lampblack: the hand-in program (Node 22, standard library only). It copies the playable game (game/) and the
 // four screenshots taken from that game (screenshots/) into /output, then writes /output/dossier.json with the
 // vendored make.fun library, which is the summary the judge reads. Nothing here depends on the clock or on randomness,
 // so two runs write the same bytes.
@@ -69,10 +69,10 @@ function findNetworkReferences(gameDir: string): string[] {
 
 /** The sentence block that heads the run's console report: what this entry is, for whoever reads the grader log. */
 const DOSSIER_NOTE = [
-  'HOLLOW WARD - first-person flashlight horror, three.js, no network, all textures and sounds generated in code.',
-  'Dark ward of rooms and corridors (seeded maze), a flashlight cone on a draining battery, a nerve meter,',
-  'three fuses to carry to the exit, and the Warden: a thing that is mostly seen as two pale eyes at the beam edge.',
-  'Death screen (YOU WERE TAKEN) and escape screen (YOU ESCAPED) are both in the screenshots.',
+  'LAMPBLACK - top-down lantern horror on one 2D canvas, no libraries, no network, every picture and sound made in code.',
+  'A nine-room house in the dark. Your lantern beam is ray-cast, so walls and cupboards throw real shadows, and it burns oil.',
+  'The Guest comes to light: an open lantern draws it to you, a match on a room lamp draws it away. Each key teaches it more.',
+  'Screenshots: the beam catching it, a lure working, the death screen (THE LAMP IS OUT), the escape screen (OUT BEFORE DAWN).',
 ];
 
 function main(): void {

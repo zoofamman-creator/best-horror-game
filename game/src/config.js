@@ -1,54 +1,58 @@
-// Tuning numbers for Hollow Ward: map size, player, flashlight and the Warden. One place to rebalance the game.
-export const CELL = 5;            // metres per maze cell
-export const GRID_W = 9;
-export const GRID_H = 8;
-export const WALL_H = 3.3;
-export const WALL_T = 0.34;
-export const SEED = 90417;
+// LAMPBLACK - every number the game is tuned by, in one place. Distances are world pixels, times are seconds.
+
+export const LANTERN = {
+  range: 440,
+  halfAngle: 0.56,
+  spill: 80,
+  shutteredSpill: 36,
+  burnSeconds: 150, // a full lantern, held open
+  flaskRefill: 0.4,
+  startMatches: 2,
+};
+
+export const ROOM_LAMP = {
+  radius: 250,
+  burnSeconds: 26,
+  reach: 50,
+  snuffAfter: 1.4, // once it has learned to snuff, a lure only lasts until it arrives plus this
+};
+
+export const GUEST = {
+  radius: 15,
+  driftSpeed: 46,
+  drawnSpeed: 86,
+  huntSpeed: 108,
+  speedPerLesson: 6,
+  seesLanternAt: 560,
+  feelsLampAt: 780,
+  bumpsIntoYouAt: 56,
+  catchAt: 25,
+  lingerSeconds: 3.5,
+  recoilSeconds: 5,
+};
 
 export const PLAYER = {
-  eye: 1.62,
-  radius: 0.34,
-  walk: 3.1,
-  run: 5.6,
-  staminaMax: 100,
-  staminaDrain: 24,
-  staminaRegen: 15,
-  mouseSens: 0.0022,
+  radius: 11,
+  walkSpeed: 118,
+  creepSpeed: 54,
+  walkNoiseRadius: 210, // a walking step is heard this far once the Guest has learned your step
+  stepEvery: 0.38,
+  startPulse: 3,
+  mercySeconds: 2.6,
 };
 
-export const LIGHT = {
-  batteryMax: 100,
-  drainPerSecond: 0.85,
-  cellRestore: 38,
-  flickerBelow: 22,
-  angle: 0.46,
-  intensity: 140,
-  range: 30,
+/** The whole palette: black, greys that only show where light falls, and one colour (lamp amber). */
+export const PALETTE = {
+  amber: '#f4a73c',
+  amberSoft: '#c98a3a',
+  amberDim: '#7a4d1c',
+  bone: '#efe6d6',
+  ink: '#050506',
 };
 
-export const NERVE = {
-  max: 100,
-  darkDrain: 1.1,          // per second with no light and the Warden nearby
-  fearRadius: 11,
-  fearDrain: 5.5,          // per second inside fearRadius, scaled by closeness
-  lightRegen: 2.6,
-  hitDamage: 42,
-};
-
-export const WARDEN = {
-  patrolSpeed: 1.5,
-  huntSpeed: 3.35,
-  stunSpeed: 0.7,
-  sightRange: 13,
-  hearWalk: 4,
-  hearRun: 12,
-  catchRadius: 1.05,
-  beamStun: 1.3,           // seconds of light before it recoils
-  recoilTime: 2.8,
-  retreatDistance: 13,
-  height: 2.5,
-};
-
-export const FUSES_NEEDED = 3;
-export const BATTERY_CELLS = 7;
+export const CELL = 40;
+export const COLS = 44;
+export const ROWS = 28;
+export const VIEW_W = 1280;
+export const VIEW_H = 800;
+export const ZOOM = 1.6; // screen pixels per world pixel: close enough that the dark fills most of the frame

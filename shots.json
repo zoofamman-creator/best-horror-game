@@ -1,6 +1,6 @@
 [
-  { "name": "1-corridor.jpg", "query": "?shot=corridor" },
-  { "name": "2-hall.jpg", "query": "?shot=hall" },
+  { "name": "1-seen.jpg", "query": "?shot=seen" },
+  { "name": "2-lure.jpg", "query": "?shot=lure" },
   { "name": "3-death.jpg", "query": "?shot=death" },
   { "name": "4-escape.jpg", "query": "?shot=escape" }
 ]

@@ -1,45 +1,20 @@
-html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: "Courier New", Courier, monospace; color: #cfd6cf; user-select: none; }
-#stage { position: fixed; inset: 0; }
-#stage canvas { display: block; width: 100%; height: 100%; }
-#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.78) 100%); }
-.hidden { display: none !important; }
-.label { font-size: 11px; letter-spacing: 0.22em; color: #9aa59a; margin-right: 8px; }
-#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 0 6px #000; }
-#hud-left { position: absolute; left: 22px; bottom: 20px; width: 310px; }
-.meter { display: flex; align-items: center; margin-top: 7px; }
-.meter .label { width: 74px; }
-.bar { flex: 1; height: 12px; border: 1px solid #5d675d; background: rgba(0,0,0,0.65); position: relative; }
-.bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b99c2f, #f2d35a); box-shadow: 0 0 8px rgba(242,211,90,0.55); }
-.bar.nerve i { background: linear-gradient(90deg, #7d1717, #d1403a); box-shadow: 0 0 8px rgba(209,64,58,0.55); }
-.bar.stamina i { background: linear-gradient(90deg, #3d6a7a, #7cc0d6); box-shadow: none; }
-.meter b { width: 48px; text-align: right; font-size: 13px; color: #e6e9e0; }
-#hud-right { position: absolute; right: 22px; top: 18px; text-align: right; }
-#fuse-row { font-size: 14px; }
-#fuse-slots .slot { display: inline-block; width: 18px; height: 26px; margin-left: 6px; border: 1px solid #6c6a55; background: rgba(0,0,0,0.6); vertical-align: middle; }
-#fuse-slots .slot.full { background: linear-gradient(#ffcf5e, #d17a1c); box-shadow: 0 0 10px rgba(255,170,60,0.8); border-color: #ffd98a; }
-#objective { margin-top: 10px; max-width: 330px; font-size: 13px; color: #bfc7ba; line-height: 1.35; }
-#compass { margin-top: 8px; opacity: 0.85; }
-#hud-bottom { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; }
-#subtitle { display: inline-block; min-height: 20px; padding: 3px 14px; font-size: 15px; color: #e9ecdf; background: rgba(0,0,0,0.35); }
-#subtitle:empty { display: none; }
-#heartbeat-ring { position: absolute; inset: 0; box-shadow: inset 0 0 160px 30px rgba(150,0,0,0); transition: box-shadow 0.15s; }
-.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(2,3,4,0.82); z-index: 5; padding: 0 8%; }
-.screen h1 { font-size: 62px; letter-spacing: 0.32em; margin: 0 0 12px; color: #d9ddd0; text-shadow: 0 0 22px rgba(230,230,200,0.35); }
-.screen h1.blood { color: #b3201d; text-shadow: 0 0 26px rgba(190,20,20,0.7); }
-.screen h1.dawn { color: #cfe4cf; text-shadow: 0 0 26px rgba(150,220,160,0.55); }
-.screen p { max-width: 720px; font-size: 16px; line-height: 1.5; color: #aeb7aa; margin: 6px 0; }
-.screen .tag { font-style: italic; color: #99a396; }
-.brief { text-align: left; margin: 12px 0; padding-left: 20px; color: #b7bfb2; font-size: 14px; line-height: 1.6; }
-kbd { border: 1px solid #66705f; padding: 1px 6px; background: #151a15; color: #e3e8d8; }
-#start-button { margin-top: 14px; background: #131813; color: #e6e9d6; border: 1px solid #8a948a; padding: 12px 26px; font: inherit; font-size: 16px; letter-spacing: 0.2em; cursor: pointer; pointer-events: auto; }
-#start-button:hover { background: #222a22; }
-@media (max-height: 560px) {
-  .screen h1 { font-size: 38px; margin-bottom: 4px; }
-  .screen p, .brief { font-size: 12px; line-height: 1.3; margin: 3px 0; }
-  .brief { margin: 4px 0; }
-  #start-button { margin-top: 6px; padding: 7px 18px; font-size: 13px; }
+/* One canvas, as large as the window allows at 16:10, on black. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
 }
-#screen-dead { background: radial-gradient(ellipse at center, rgba(40,0,0,0.12) 20%, rgba(0,0,0,0.82) 100%); justify-content: flex-end; padding-bottom: 5%; }
-#screen-escape { background: radial-gradient(ellipse at center, rgba(180,210,230,0.08) 25%, rgba(0,4,8,0.7) 100%); justify-content: flex-end; padding-bottom: 5%; }
-#screen-escape { background: linear-gradient(to top, rgba(0,6,10,0.92) 0%, rgba(0,6,10,0.7) 38%, rgba(0,0,0,0) 75%); }
-#screen-dead { background: linear-gradient(to top, rgba(20,0,0,0.9) 0%, rgba(20,0,0,0.55) 40%, rgba(0,0,0,0.1) 80%); }
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#lampblack-house {
+  width: min(100vw, 160vh);
+  height: min(100vh, 62.5vw);
+  cursor: crosshair;
+  display: block;
+}

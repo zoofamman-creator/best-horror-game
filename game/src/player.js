@@ -1,55 +1,56 @@
-// The player body: look, walk and run with stamina, collision against walls and props, nerve (the health meter),
-// fuses carried, and the head bob that drives the camera. No rendering here; game.js moves the camera from this state.
-import { PLAYER, NERVE } from './config.js';
-import { moveWithCollision } from './collision.js';
+// You: walking or creeping through the house, bumping into walls and furniture, aiming the lantern with the mouse,
+// and making noise. Walking is the reason to stop: each step can be heard once the Guest has learned your step.
 
-export function createPlayer(startPoint) {
-  return {
-    x: startPoint.x, z: startPoint.z,
-    yaw: 0, pitch: 0,
-    stamina: PLAYER.staminaMax, winded: false,
-    nerve: NERVE.max, fuses: 0,
-    moving: false, running: false, bobPhase: 0, stepTimer: 0, stepped: false,
-    shake: 0,
-  };
+import { PLAYER, VIEW_W, VIEW_H, ZOOM } from './config.js';
+import { isBlockedForWalking } from './house-plan.js';
+
+export function createPlayer(plan) {
+  return { x: plan.playerStart.x, y: plan.playerStart.y, aim: -Math.PI / 2, moving: false, creeping: false, pulse: PLAYER.startPulse, mercy: 0, stepTimer: 0, stride: 0 };
 }
 
-export function updatePlayer(p, dt, input, boxes) {
-  const mouse = input.look;
-  const keys = input.keyLook();
-  p.yaw -= mouse.dx * PLAYER.mouseSens + keys.yaw * dt * 1.9;
-  p.pitch -= mouse.dy * PLAYER.mouseSens + keys.pitch * dt * 1.4;
-  p.pitch = Math.max(-1.25, Math.min(1.25, p.pitch));
-
-  const { forward, strafe } = input.axisMove();
-  const wantsMove = forward !== 0 || strafe !== 0;
-  const wantsRun = wantsMove && (input.isDown('ShiftLeft') || input.isDown('ShiftRight')) && !p.winded;
-  if (p.winded && p.stamina > 30) p.winded = false;
-
-  let speed = PLAYER.walk;
-  if (wantsRun && p.stamina > 0) {
-    speed = PLAYER.run;
-    p.stamina = Math.max(0, p.stamina - PLAYER.staminaDrain * dt);
-    if (p.stamina === 0) p.winded = true;
+/** Moves the player from the held keys, one axis at a time so walls can be slid along, and leaves a noise per step. */
+export function walkCreepAndMakeNoise(state, input, dt) {
+  const p = state.player;
+  let mx = (input.isDown('KeyD') || input.isDown('ArrowRight') ? 1 : 0) - (input.isDown('KeyA') || input.isDown('ArrowLeft') ? 1 : 0);
+  let my = (input.isDown('KeyS') || input.isDown('ArrowDown') ? 1 : 0) - (input.isDown('KeyW') || input.isDown('ArrowUp') ? 1 : 0);
+  p.creeping = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
+  const length = Math.hypot(mx, my);
+  p.moving = false;
+  if (length > 0) {
+    const speed = (p.creeping ? PLAYER.creepSpeed : PLAYER.walkSpeed) * dt;
+    mx = (mx / length) * speed;
+    my = (my / length) * speed;
+    if (!isBlockedForWalking(state.plan, p.x + mx, p.y, PLAYER.radius)) { p.x += mx; p.moving = true; }
+    if (!isBlockedForWalking(state.plan, p.x, p.y + my, PLAYER.radius)) { p.y += my; p.moving = true; }
+  }
+  aimLanternAtMouse(state, input);
+  if (p.moving) p.stride += dt * (p.creeping ? 5 : 11);
+  if (p.moving && !p.creeping) {
+    p.stepTimer -= dt;
+    if (p.stepTimer <= 0) {
+      p.stepTimer = PLAYER.stepEvery;
+      state.noise = { x: p.x, y: p.y, radius: PLAYER.walkNoiseRadius, at: state.time };
+      state.sounds.push('step');
+    }
   } else {
-    p.stamina = Math.min(PLAYER.staminaMax, p.stamina + PLAYER.staminaRegen * (wantsMove ? 0.6 : 1.4) * dt);
+    p.stepTimer = Math.min(p.stepTimer, 0.12);
   }
-  p.running = wantsMove && speed === PLAYER.run;
-  p.moving = wantsMove;
+  if (p.mercy > 0) p.mercy -= dt;
+}
 
-  if (wantsMove) {
-    const len = Math.hypot(forward, strafe);
-    const fx = -Math.sin(p.yaw);
-    const fz = -Math.cos(p.yaw);
-    const rx = Math.cos(p.yaw);
-    const rz = -Math.sin(p.yaw);
-    const vx = ((fx * forward + rx * strafe) / len) * speed * dt;
-    const vz = ((fz * forward + rz * strafe) / len) * speed * dt;
-    moveWithCollision(p, vx, vz, PLAYER.radius, boxes);
-    p.bobPhase += dt * (p.running ? 11 : 7);
-    p.stepped = false;
-    const half = Math.floor(p.bobPhase / Math.PI);
-    if (half !== p.stepTimer) { p.stepTimer = half; p.stepped = true; }
-  }
-  p.shake = Math.max(0, p.shake - dt * 1.6);
+/** Turns the lantern toward the mouse pointer (the view is centred on the camera, not the player). */
+export function aimLanternAtMouse(state, input) {
+  const p = state.player;
+  const wx = input.mouseX / ZOOM + state.camera.x;
+  const wy = input.mouseY / ZOOM + state.camera.y;
+  if (Math.hypot(wx - p.x, wy - p.y) > 6) p.aim = Math.atan2(wy - p.y, wx - p.x);
+}
+
+/** Keeps the player near the middle of the view without showing past the edge of the house. */
+export function followPlayerWithCamera(state) {
+  const { plan, player, camera } = state;
+  const seenW = VIEW_W / ZOOM;
+  const seenH = VIEW_H / ZOOM;
+  camera.x = Math.max(0, Math.min(plan.width - seenW, player.x - seenW / 2));
+  camera.y = Math.max(0, Math.min(plan.height - seenH, player.y - seenH / 2));
 }

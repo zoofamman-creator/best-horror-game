@@ -2,56 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>HOLLOW WARD - a flashlight horror game</title>
+<title id="lampblack-a-lantern-horror-game">LAMPBLACK: it comes to the light</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="stage"></div>
-<div id="vignette"></div>
-<div id="hud" class="hidden">
-  <div id="hud-left">
-    <div class="meter"><span class="label">BATTERY</span><div class="bar"><i id="battery-fill"></i></div><b id="battery-text">100%</b></div>
-    <div class="meter"><span class="label">NERVE</span><div class="bar nerve"><i id="nerve-fill"></i></div><b id="nerve-text">100</b></div>
-    <div class="meter"><span class="label">BREATH</span><div class="bar stamina"><i id="stamina-fill"></i></div><b></b></div>
-  </div>
-  <div id="hud-right">
-    <div id="fuse-row"><span class="label">FUSES</span><span id="fuse-slots"></span></div>
-    <div id="objective"></div>
-    <canvas id="compass" width="120" height="120"></canvas>
-  </div>
-  <div id="hud-bottom"><div id="subtitle"></div></div>
-  <div id="heartbeat-ring"></div>
-</div>
-<div id="screen-title" class="screen">
-  <h1>HOLLOW WARD</h1>
-  <p class="tag">St. Marrow's Asylum, ward nine. The power died at 3:12 a.m. Something is still walking the corridors.</p>
-  <ul class="brief">
-    <li>Find <b>3 fuses</b> and carry them to the exit door.</li>
-    <li>Your flashlight drains the <b>battery</b>. Spare cells lie around the ward.</li>
-    <li>The <b>Warden</b> hears you run and recoils from light on its face.</li>
-    <li>Fear erodes your <b>nerve</b>. At zero you are taken.</li>
-  </ul>
-  <p class="keys"><kbd>W A S D</kbd> move &nbsp; <kbd>Mouse</kbd> look &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>F</kbd> flashlight &nbsp; <kbd>R</kbd> restart</p>
-  <button id="start-button">CLICK TO ENTER THE WARD</button>
-</div>
-<div id="screen-dead" class="screen hidden">
-  <h1 class="blood">YOU WERE TAKEN</h1>
-  <p id="dead-line">The Warden found you in the dark.</p>
-  <p id="dead-stats"></p>
-  <p class="keys">Press <kbd>R</kbd> to wake up in the ward again</p>
-</div>
-<div id="screen-escape" class="screen hidden">
-  <h1 class="dawn">YOU ESCAPED</h1>
-  <p id="escape-line">The exit door opens on a grey dawn. Behind you the ward goes quiet.</p>
-  <p id="escape-stats"></p>
-  <p class="keys">Press <kbd>R</kbd> to walk back in</p>
-</div>
-<div id="screen-pause" class="screen hidden">
-  <h1>PAUSED</h1>
-  <p class="keys">Click to return to the ward</p>
-</div>
-<script src="vendor/three.min.js"></script>
+<canvas id="lampblack-house" width="1280" height="800" aria-label="A dark house seen from above: your lantern beam, the rooms it reaches, and the Guest that comes to light"></canvas>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

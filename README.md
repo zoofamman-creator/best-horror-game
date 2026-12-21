@@ -1,39 +1,37 @@
-# Hollow Ward
+# Lampblack
 
 [![make.fun · best-horror-game-20261220-1600](https://make.fun/badge/best-horror-game-20261220-1600.svg)](https://make.fun/bounty/best-horror-game-20261220-1600?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
 [![rank](https://make.fun/badge/best-horror-game-20261220-1600/zoofamman-creator/best-horror-game/rank.svg)](https://make.fun/bounty/best-horror-game-20261220-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
 [![reward](https://make.fun/badge/best-horror-game-20261220-1600/zoofamman-creator/best-horror-game/reward.svg)](https://make.fun/bounty/best-horror-game-20261220-1600?utm_source=github&utm_medium=readme&utm_campaign=best-horror-game-20261220-1600)
 
-**Hollow Ward** is an original first-person flashlight horror game that runs offline in a desktop browser. The power in St. Marrow's ward nine died at 3:12 a.m. You have a flashlight with a draining battery, a nerve meter that fear eats away, and something tall walking the dark corridors that you mostly see as two pale eyes at the edge of the beam.
+**Lampblack** is an original top-down horror game that runs offline in a desktop browser, drawn on one 2D canvas with no libraries. You are locked in a dark house with a lantern, two matches and something that comes to light.
 
 Entry for the [make.fun bounty](https://make.fun/bounty/best-horror-game-20261220-1600).
 
 ## Play
 
 ```sh
-node serve.ts          # then open http://localhost:8080 and click to enter
+node serve.ts          # then open http://localhost:8080 and click to go in
 ```
 
-Find **3 fuses** in the ward and carry them to the **EXIT** door in the north wall.
+The front door has **three locks**. Find the three keys and get back to it.
 
-- `W A S D` move, mouse look (click to capture the mouse; arrow keys also look), `Shift` run, `F` flashlight, `R` restart
-- **Battery** drains while the light is on; green cells restore it. Below 22% it flickers, at 0% it dies.
-- **Nerve** is your health: the Warden's closeness, the dark and its grabs wear it down; light and distance restore it. At zero you are taken.
-- **Breath** is run stamina. Running is loud; the Warden hears it from far away.
-- The **Warden** patrols, hunts what it hears or sees, and recoils from a beam held on its face for more than a second. It always comes back.
-- The compass dot points at the next fuse (then the exit); a red blip warns when the Warden is near.
+- `W A S D` move, mouse aims the lantern, `Shift` creep, `Space` open or close the shutter, `E` strike or pinch out a room lamp, `P` pause, `R` restart
+- The **lantern** shows you the rooms and shows you to the Guest. It burns oil while open; flasks refill it. Shuttered, you are hidden and nearly blind.
+- A **match** lights a room lamp. The Guest goes to the lamp instead of you for as long as it burns, so a lamp is a lure.
+- Every **key** teaches the Guest something: first it hears walking, then it snuffs your lures, then it waits at the front door.
+- It can touch you three times (**pulse**). The third ends the night.
 
 ## Source layout (`game/src`)
 
-- `config.js` tuning numbers; `rng.js` seeded generator
-- `mapgen.js` maze, halls, distance fields, longest-corridor search; `level.js` walls, floor, ceiling, lamps, exit door; `props.js` beds, lockers, crates, wheelchairs
-- `textures.js` procedural canvas textures (plaster, tile, blood, dawn)
-- `player.js` movement, stamina, nerve; `collision.js` circle-vs-box push-out and line of sight; `input.js` keyboard and mouse
-- `flashlight.js` spotlight, light shaft, battery, flicker; `pickups.js` fuses and batteries; `effects.js` dust motes
-- `creature.js` the Warden's model, animation and brain
-- `hud.js`, `screens.js` overlays and meters; `audio.js` procedural sound
-- `game.js` the state machine and loop; `shots.js` screenshot scenes (`?shot=corridor|hall|death|escape`); `selftest.js` scripted run (`?selftest`)
-- `vendor/three.min.js` the vendored three.js build (r160)
+- `config.js` every tuning number
+- `house-plan.js` rooms, doorways, furniture, where things lie; `sightlines.js` ray casting for light and sight; `pathfinding.js` how the Guest finds its way
+- `night.js` the rules of one night; `player.js`, `lantern.js`, `room-lamps.js`, `pickups.js`
+- `guest.js` what draws the Guest; `guest-learning.js` what each key teaches it
+- `render-frame.js` one frame in order; `render-house.js`, `render-furniture.js`, `render-things.js`, `render-guest.js` what is painted; `render-light.js` the darkness and the light cut out of it
+- `hud.js`, `screens.js`, `narration.js` readouts, title and end screens, the one line of text
+- `audio.js` sound made with Web Audio; `input.js` keyboard and mouse
+- `staging.js` screenshot scenes (`?shot=seen|lure|death|escape`); `main.js` the frame loop
 
 ## Hand-in
 
@@ -41,8 +39,8 @@ Find **3 fuses** in the ward and carry them to the **EXIT** door in the north wa
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-node tools/sim-test.mjs      # map, collision and line-of-sight checks
-tools/shoot.sh corridor      # headless-Chromium screenshot of a ?shot= scene
+node tools/night-test.mjs        # rules checked without a browser
+tools/take-screenshots.sh        # the four screenshots, from the real game
 ```
 
 MIT licensed.
