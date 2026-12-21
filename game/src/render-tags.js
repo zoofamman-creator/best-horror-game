@@ -11,6 +11,10 @@ import { LISTENER_HEIGHT } from './render-listener.js';
 import { GUEST_HEIGHT } from './render-guest.js';
 import { PLAYER_HEIGHT } from './render-player.js';
 import { MONO } from './hud-parts.js';
+import { youCanMakeOutTheWidow } from './widow.js';
+import { youCanMakeOutTheGrin } from './grin.js';
+import { WIDOW_HEIGHT } from './render-widow.js';
+import { GRIN_HEIGHT } from './render-grin.js';
 
 const WHAT_THE_GUEST_IS_DOING = {
   hunt: 'HUNTING YOUR LIGHT',
@@ -36,6 +40,11 @@ export function tagsForThisFrame(state) {
   if (ear.awake && Math.hypot(ear.x - player.x, ear.y - player.y) < 560 && hasClearSightline(plan, player.x, player.y, ear.x, ear.y)) {
     tags.push({ x: ear.x, top: ear.y - LISTENER_HEIGHT, bottom: ear.y, text: `THE LISTENER · ${ear.mode === 'comes' ? 'COMING TO A SOUND' : ear.mode === 'recoil' ? 'WITHDRAWING' : 'BLIND, LISTENING'}`, strong: true });
   }
+  if (youCanMakeOutTheWidow(state)) {
+    const w = state.widow;
+    tags.push({ x: w.x, top: w.y - WIDOW_HEIGHT, bottom: w.y, text: `THE WIDOW · ${w.mode === 'lunge' ? 'LUNGING' : w.mode === 'held' ? 'FROZEN IN YOUR BEAM' : 'WALKS WHEN YOU LOOK AWAY'}`, strong: true });
+  }
+  for (const g of state.grins) if (youCanMakeOutTheGrin(state, g)) tags.push({ x: g.x, top: g.y - GRIN_HEIGHT * 0.6, bottom: g.y + GRIN_HEIGHT * 0.6, text: `THE CEILING GRIN · ${g.mode === 'lunge' ? 'IT DROPPED' : g.mode === 'drawn' ? 'HELD BY THE LAMP' : g.mode === 'spent' ? 'BACK IN THE ROOF' : 'WAITS IN THE HATCH'}`, strong: true });
   for (const board of plan.creaks) if (inYourView(board.x + board.w / 2, board.y + board.h / 2, shining ? 150 : 70)) boardTags.push({ x: board.x + board.w / 2, top: board.y, bottom: board.y + board.h, text: 'LOOSE BOARD · LOUD WHEN CREPT ON', strong: false });
   if (state.dawn === 0) {
     const you = shining ? 'LANTERN OPEN · IT CAN SEE THIS' : state.lantern.oil <= 0 ? 'LANTERN DRY · YOU ARE DARK' : 'SHUTTERED · IT CANNOT SEE YOU';
@@ -60,7 +69,7 @@ export function tagsForThisFrame(state) {
     tags.push({ x: at.x, top: at.y - 6, bottom: at.y + 6, text: `ROUTE TO ${route.goal.name} · ${verdict}`, strong: false });
   }
   tags.push(...boardTags);
-  return tags.slice(0, 6);
+  return tags.slice(0, 8);
 }
 
 const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

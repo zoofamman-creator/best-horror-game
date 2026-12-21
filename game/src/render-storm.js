@@ -18,13 +18,13 @@ function jag(rnd, a, b, spread, depth) {
 }
 
 /** The whole bolt for a seed: one trunk from the top edge and forks that leave it, as lists of points. */
-export function buildBolt(seed, x, length = 470) {
+export function buildBolt(seed, x, length = 470, calm = false) {
   const rnd = seededRandom(seed);
-  const trunk = jag(rnd, { x, y: -10 }, { x: x + (rnd() - 0.5) * 160, y: length }, 120, 6);
+  const trunk = jag(rnd, { x, y: -10 }, { x: x + (rnd() - 0.5) * (calm ? 30 : 160), y: length }, calm ? 44 : 120, 6);
   const forks = [];
   for (const at of [0.22, 0.42, 0.6]) {
     const from = trunk[Math.floor(at * (trunk.length - 1))];
-    const side = rnd() < 0.5 ? -1 : 1;
+    const side = calm || rnd() < 0.5 ? -1 : 1; // over an end screen every fork leans left, away from the text
     forks.push(jag(rnd, from, { x: from.x + side * (90 + rnd() * 120), y: from.y + 110 + rnd() * 120 }, 60, 4));
   }
   return { trunk, forks };
@@ -42,8 +42,9 @@ export function paintLightningBolt(ctx, state) {
   const flash = flashAt(state);
   if (flash <= 0) return;
   const bolt = (state.boltShape ??= {});
-  const key = `${s.seed}:${s.boltX}`;
-  if (bolt.key !== key) Object.assign(bolt, { key }, buildBolt(s.seed, s.boltX));
+  const calm = state.mode === 'dead' || state.mode === 'escaped'; // the end screens keep their text clear of the bolt
+  const key = `${s.seed}:${s.boltX}:${calm}`;
+  if (bolt.key !== key) Object.assign(bolt, { key }, buildBolt(s.seed, s.boltX, 470, calm));
   const alpha = Math.min(1, flash * 1.25);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -65,7 +66,7 @@ export function paintLightningBolt(ctx, state) {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; stroke(ctx, bolt.trunk);
   ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(8,8,14,0.93)'; // three nailed planks, so the bolt is seen through a boarded window
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (calm ? 0 : 3); i++) {
     ctx.save();
     ctx.translate(s.boltX - 120 + i * 120, 20 + i * 34); ctx.rotate(-0.16 + i * 0.1);
     ctx.fillRect(-120, -7, 240, 14);

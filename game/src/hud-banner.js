@@ -12,6 +12,10 @@ export function bannerForThisMoment(state) {
   if (state.mode !== 'play' && state.mode !== 'paused') return null;
   if (lightningRevealsEverything(state)) return { title: 'LIGHTNING · YOU ARE SEEN, IT IS SEEN', choice: 'THE HOUSE FLASHES · MOVE AWAY NOW', alarm: true };
   const { guest, listener, player, lamps } = state;
+  if (state.widow.awake && state.widow.mode === 'lunge') return { title: 'THE WIDOW · SHE LUNGED IN THE FLASH', choice: 'SHE WITHDRAWS · KEEP YOUR BEAM ON HER', alarm: true };
+  if (state.grins.some((g) => g.mode === 'lunge')) return { title: 'THE CEILING GRIN · IT DROPPED', choice: 'RUN · IT GOES BACK UP AFTER A WHILE', alarm: true };
+  if (state.widow.awake && state.widow.mode === 'held') return { title: 'THE WIDOW · FROZEN IN YOUR BEAM', choice: 'LOOK AWAY AND SHE WALKS · MIND THE GUEST', alarm: false };
+  if (state.grins.some((g) => g.mode === 'lurk' && g.under > 0.2)) return { title: 'THE CEILING GRIN · IT WAITS ABOVE YOU', choice: 'CREEP [SHIFT] PAST · OR LURE IT WITH A LAMP', alarm: true };
   const shining = lanternIsShining(state);
   const seen = youCanMakeOutTheGuest(state);
   if (listener.awake && listener.mode === 'comes') return { title: 'THE LISTENER · BLIND, COMING TO A SOUND', choice: 'HOLD STILL · CREEP [SHIFT] · AVOID LOOSE BOARDS', alarm: true };

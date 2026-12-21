@@ -13,6 +13,10 @@ import { lanternLightShapes, lanternIsShining } from './lantern.js';
 import { youCanMakeOutTheGuest } from './guest.js';
 import { hasClearSightline } from './sightlines.js';
 import { flashRevealsBetween } from './storm.js';
+import { youCanMakeOutTheWidow } from './widow.js';
+import { youCanMakeOutTheGrin } from './grin.js';
+import { paintWidowFigure } from './render-widow.js';
+import { paintCeilingGrin } from './render-grin.js';
 import { paintLightningBolt, paintStormWash, stormShake, paintLongShadows } from './render-storm.js';
 
 export function createFrameRenderer(canvas, plan) {
@@ -63,6 +67,16 @@ function paintListenerHalfSeen(ctx, state, lanternShapes) {
   ctx.restore();
 }
 
+/** Every ceiling hatch near the screen: whole where you can make out what is in it, a pair of red points where you cannot. */
+function paintTheHatches(ctx, state) {
+  const { camera } = state;
+  for (const g of state.grins) {
+    if (g.x < camera.x - 80 || g.x > camera.x + VIEW_W / ZOOM + 80 || g.y < camera.y - 80 || g.y > camera.y + VIEW_H / ZOOM + 80) continue;
+    const lunge = g.mode === 'lunge' ? Math.min(1, Math.max(0, 1 - g.timer / 0.3)) : g.mode === 'drawn' ? 0.5 : 0;
+    paintCeilingGrin(ctx, g, state.time, youCanMakeOutTheGrin(state, g) || g.mode === 'drawn', lunge, g.mode === 'lunge' ? 1 : 0.7);
+  }
+}
+
 /** Draws the house as the player sees it right now. The HUD, tags and end screens are drawn on top by their own files. */
 export function renderFrame(renderer, state) {
   const { ctx, sceneCtx, sheet } = renderer;
@@ -96,11 +110,13 @@ export function renderFrame(renderer, state) {
   ctx.scale(ZOOM, ZOOM);
   ctx.translate(-camera.x, -camera.y);
   paintRouteOutOfItsSight(ctx, state);
+  paintTheHatches(ctx, state);
   const guestIsBehindYou = guest.y <= player.y; // whoever stands lower on the floor is drawn in front
   if (guestShows && guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
   paintPlayerStanding(ctx, player, shining);
   if (guestShows && !guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
   paintListenerHalfSeen(ctx, state, shapes);
+  if (youCanMakeOutTheWidow(state)) paintWidowFigure(ctx, state.widow, state.time, state.widow.mode === 'lunge');
   paintFlames(ctx, state);
   paintDustInTheBeam(ctx, state, shapes);
   paintFootstepNoise(ctx, state);

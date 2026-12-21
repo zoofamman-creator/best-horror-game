@@ -23,6 +23,7 @@ export function strikeLightning(state, boltX = 120 + Math.random() * 1040, seed 
   s.seed = seed;
   s.boltX = boltX;
   s.strikes += 1;
+  s.fresh = true; // the Widow answers every strike; night.js reads this once
   s.thunderAt = state.time + between(STORM.thunderDelay);
   state.sounds.push('crack');
   state.stats.strikes = (state.stats.strikes ?? 0) + 1;

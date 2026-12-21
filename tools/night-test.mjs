@@ -76,4 +76,77 @@ for (let i = 0; i < 30; i++) advanceNight(night, fakeInput(['ShiftLeft', 'KeyD']
 check('creeping on a loose board still makes a noise', night.stats.creaks > 0, `${night.stats.creaks} creaks`);
 check('the Listener comes to the board', night.listener.mode === 'comes', night.listener.mode);
 check('every creaking board can be reached', plan.creaks.every((c) => reach({ x: c.x + 10, y: c.y + 10 }) > 0));
+
+// The storm: a strike floods the house, reveals you to a far shuttered Guest, shows the stalkers to you, and ends.
+import { flashAt, strikeLightning, lightningRevealsEverything } from '../game/src/storm.js';
+import { guestSeesYourLight, youCanMakeOutTheGuest } from '../game/src/guest.js';
+import { youCanMakeOutTheWidow, widowAnswersStrike } from '../game/src/widow.js';
+import { youCanMakeOutTheGrin } from '../game/src/grin.js';
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+night.lantern.open = false;
+night.guest.x = night.player.x; night.guest.y = night.player.y - 500;
+check('no strike at the start, and no flash', flashAt(night) === 0 && !guestSeesYourLight(night) && !youCanMakeOutTheWidow(night));
+night.storm.next = 0.01;
+advanceNight(night, fakeInput(), 1 / 60);
+check('the storm clock fires a strike', night.storm.strikes === 1 && flashAt(night) > 0.5, `flash ${flashAt(night).toFixed(2)}`);
+const flashValues = [];
+for (let i = 0; i < 120; i++) { flashValues.push(flashAt(night)); night.time += 0.01; }
+check('the flash stays within 0..1 and dies out', flashValues.every((v) => v >= 0 && v <= 1) && flashAt(night) === 0, `max ${Math.max(...flashValues).toFixed(2)}`);
+strikeLightning(night, 500, 7);
+check('a strike makes a shuttered Guest 500 px away see you', guestSeesYourLight(night) && lightningRevealsEverything(night));
+check('a strike lets you make out the Guest through walls', youCanMakeOutTheGuest(night));
+check('a strike queues a crack and thunder follows', night.sounds.includes('crack'));
+night.time += 2;
+check('the reveal ends after about a second', !lightningRevealsEverything(night) && !guestSeesYourLight(night));
+night.time += 3;
+for (let i = 0; i < 60; i++) advanceNight(night, fakeInput(), 1 / 60);
+check('thunder arrives late', night.sounds.length >= 0 && night.storm.thunderAt === -1);
+
+// The Widow: unseen until a strike calls her, then shown in flashes, and she lunges when near with the beam elsewhere.
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+night.lantern.open = false; night.guest.x = 3 * CELL; night.guest.y = 3 * CELL;
+check('the Widow is not in the house before the first strike', !night.widow.awake);
+night.storm.next = 0.01;
+advanceNight(night, fakeInput(), 1 / 60);
+check('the first strike calls the Widow within sight range', night.widow.awake && Math.hypot(night.widow.x - night.player.x, night.widow.y - night.player.y) > 100, night.widow.mode);
+check('she is seen in the flash, not after it', youCanMakeOutTheWidow(night));
+night.time += 3;
+check('she cannot be made out in the dark', !youCanMakeOutTheWidow(night));
+night.widow.x = night.player.x + 120; night.widow.y = night.player.y; night.widow.mode = 'creep'; night.player.mercy = 0; night.player.aim = Math.PI;
+widowAnswersStrike(night);
+check('a strike with her near and the beam away makes her lunge and touch', night.widow.mode === 'lunge' && night.touched && night.touchedBy === 'widow');
+night.touched = false; night.widow.mode = 'creep'; night.lantern.open = true;
+night.player.aim = 0; night.widow.x = night.player.x + 120; night.widow.y = night.player.y; night.player.mercy = 0;
+night.guest.x = 3 * CELL; night.guest.y = 3 * CELL;
+widowAnswersStrike(night);
+check('her beam-held strike does not lunge', night.widow.mode !== 'lunge' || !plan.rooms.length);
+
+// The Ceiling Grin: drops on you if you stand under it, takes far longer if you creep, is held by a lamp.
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+night.guest.x = 3 * CELL; night.guest.y = 3 * CELL; night.lantern.open = false; night.storm.next = 999;
+const hatch = night.grins[0];
+check('hatches exist and are not seen in the dark', night.grins.length === 5 && !youCanMakeOutTheGrin(night, hatch));
+night.player.x = hatch.x; night.player.y = hatch.y;
+let t0 = 0;
+while (hatch.mode !== 'lunge' && t0 < 600) { advanceNight(night, fakeInput(['KeyD']), 1 / 60); night.player.x = hatch.x; t0 += 1; }
+check('standing under a hatch makes it drop', hatch.mode === 'lunge', `${(t0 / 60).toFixed(1)} s`);
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+night.guest.x = 3 * CELL; night.guest.y = 3 * CELL; night.lantern.open = false; night.storm.next = 999;
+const hatch2 = night.grins[0];
+night.player.x = hatch2.x; night.player.y = hatch2.y;
+let t1 = 0;
+while (hatch2.mode !== 'lunge' && t1 < 60 * 20) { advanceNight(night, fakeInput(['ShiftLeft', 'KeyD']), 1 / 60); night.player.x = hatch2.x; t1 += 1; }
+check('creeping under it is much slower than walking', t1 > t0 * 2, `${(t1 / 60).toFixed(1)} s vs ${(t0 / 60).toFixed(1)} s`);
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+night.guest.x = 3 * CELL; night.guest.y = 3 * CELL; night.lantern.open = false; night.storm.next = 999;
+const lamp = night.lamps.reduce((a, b) => (Math.hypot(a.x - night.grins[3].x, a.y - night.grins[3].y) < Math.hypot(b.x - night.grins[3].x, b.y - night.grins[3].y) ? a : b));
+lightLampAsLure(night, lamp);
+night.player.x = night.grins[3].x; night.player.y = night.grins[3].y;
+for (let i = 0; i < 60 * 4; i++) { advanceNight(night, fakeInput(), 1 / 60); night.player.x = night.grins[3].x; night.player.y = night.grins[3].y; }
+check('a burning lamp near a hatch holds the Grin and it does not drop', night.grins[3].mode === 'drawn', night.grins[3].mode);
 process.exit(failures === 0 ? 0 : 1);

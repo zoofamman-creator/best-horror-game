@@ -1,7 +1,7 @@
 // The rules of one night: what a new night starts with, what happens each frame, what a touch costs, and how the
 // night ends (the lamp goes out, or you are out before dawn).
 
-import { LANTERN, ZOOM } from './config.js';
+import { LANTERN, ZOOM, CELL } from './config.js';
 import { roomAt } from './house-plan.js';
 import { createPlayer, walkCreepAndMakeNoise, followPlayerWithCamera } from './player.js';
 import { createLantern, burnOilWhileShutterIsOpen } from './lantern.js';
@@ -12,6 +12,8 @@ import { planRouteOutOfItsSight } from './safe-route.js';
 import { createListener, updateListener, listenerWithdraws } from './listener.js';
 import { tellThePlayer } from './narration.js';
 import { createStorm, advanceStorm } from './storm.js';
+import { createWidow, updateWidow, widowAnswersStrike, widowWithdraws } from './widow.js';
+import { createGrins, updateGrins } from './grin.js';
 
 /** Everything a night holds, fresh: full lantern, two matches, three pulses, no keys, the Guest in the nursery. */
 export function beginNewNight(plan) {
@@ -42,6 +44,8 @@ export function beginNewNight(plan) {
     routeAge: 1,
     guestLastSeen: null,
     storm: createStorm(),
+    widow: createWidow(),
+    grins: createGrins(plan, CELL),
   };
   followPlayerWithCamera(state);
   return state;
@@ -63,8 +67,11 @@ export function advanceNight(state, input, dt) {
   burnRoomLampsDown(state, dt);
   collectWhatYouWalkOver(state);
   advanceStorm(state, dt);
+  if (state.storm.fresh) { state.storm.fresh = false; widowAnswersStrike(state); }
   updateGuest(state, dt);
   updateListener(state, dt);
+  updateWidow(state, dt);
+  updateGrins(state, dt);
   recordTheNight(state, dt);
   if (youCanMakeOutTheGuest(state)) state.guestLastSeen = { x: state.guest.x, y: state.guest.y };
   state.routeAge += dt;
@@ -79,6 +86,8 @@ export function advanceNight(state, input, dt) {
   if (state.mode === 'play' && tryTheFrontDoor(state)) escapeIntoTheDawn(state);
   state.jolt = Math.max(0, state.jolt - dt * 1.5);
 }
+
+const WHO_TOUCHED = { listener: 'The Listener', widow: 'The Widow', grin: 'The Ceiling Grin' };
 
 /** A touch takes one pulse and some oil, and the Guest withdraws with it. The third touch ends the night. */
 function theGuestTouchesYou(state) {
@@ -97,8 +106,9 @@ function theGuestTouchesYou(state) {
   }
   guestWithdrawsAfterTouch(state);
   listenerWithdraws(state);
+  widowWithdraws(state);
   const where = roomAt(state.plan, p.x, p.y);
-  tellThePlayer(state, `${state.touchedBy === 'listener' ? 'The Listener' : 'It'} touched you${where ? ' in ' + where.name.toLowerCase() : ''}. It took something and withdrew. Pulse ${p.pulse} of 3.`, 5, 3);
+  tellThePlayer(state, `${WHO_TOUCHED[state.touchedBy] ?? 'It'} touched you${where ? ' in ' + where.name.toLowerCase() : ''}. It took something and withdrew. Pulse ${p.pulse} of 3.`, 5, 3);
 }
 
 function escapeIntoTheDawn(state) {

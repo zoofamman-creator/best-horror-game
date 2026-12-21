@@ -94,6 +94,7 @@ const SCENES = {
     state.listener.facing = 1;
     state.listener.stride = 2;
     at(state.listener, 23.6, 22.2);
+    state.widow.awake = true; state.widow.mode = 'creep'; at(state.widow, 30.3, 21.6); state.widow.facing = -1; // seen only in the flash
     state.listener.heardAt = state.time - 1;
     state.stats = { ...state.stats, seconds: 318, lampsStruck: 3, timesHunted: 4, flasks: 2, shuttered: 171, creaks: 2 };
     tellThePlayer(state, 'It is at the lamp, turning its face to the flame. It has not seen you.', 9);
@@ -101,6 +102,7 @@ const SCENES = {
   /** Death: third touch, in the long hall, with three of the four keys. */
   death(state) {
     state.mode = 'dead';
+    state.touchedBy = 'widow';
     takeKeys(state, 3);
     state.matches = 0;
     state.lantern.oil = 0.07;
@@ -132,7 +134,7 @@ const SCENES = {
 };
 
 /** Where each staged strike's bolt falls on the screen, clear of the text each scene writes there (seed fixes its shape). */
-const BOLTS = { seen: [760, 4107], lure: [560, 2216], death: [380, 9051], escape: [420, 1337] };
+const BOLTS = { seen: [560, 4107], lure: [520, 2216], death: [300, 9051], escape: [438, 1337] };
 
 /** Sets up the named scene on a fresh night. With `bolt` a strike is frozen at its second peak. Returns false for an unknown name. */
 export function stageSceneForScreenshot(state, name, bolt = false) {
@@ -151,6 +153,7 @@ export function stageSceneForScreenshot(state, name, bolt = false) {
     state.storm.next = 99;
     strikeLightning(state, ...BOLTS[name]);
     state.storm.at = state.time - 0.25;
+    state.storm.fresh = false;
     state.sounds.length = 0;
   }
   return true;

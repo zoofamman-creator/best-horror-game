@@ -73,6 +73,8 @@ const NOISES = {
   touch: (a) => { tone(a, 70, 0.9, 0.7, 'sine', 30); hiss(a, 0.4, 0.5, 500); },
   crack: (a) => { hiss(a, 0.35, 0.9, 7000); tone(a, 2400, 0.12, 0.25, 'square', 300); },
   thunder: (a) => { hiss(a, 2.6, 0.9, 170); tone(a, 52, 2.4, 0.55, 'sawtooth', 26); tone(a, 38, 3, 0.4, 'sine', 24); },
+  shriek: (a) => { tone(a, 880, 1.3, 0.28, 'sawtooth', 1500); tone(a, 1320, 1.3, 0.18, 'square', 640); hiss(a, 0.9, 0.3, 4000); },
+  drop: (a) => { tone(a, 160, 0.4, 0.5, 'square', 40); hiss(a, 0.3, 0.6, 1200); },
   door: (a) => { tone(a, 196, 2.5, 0.2); tone(a, 294, 2.5, 0.16); tone(a, 392, 3, 0.12); },
 };
 
