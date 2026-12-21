@@ -10,6 +10,7 @@ import { paintTitleScreen, paintPausedScreen, paintDeathScreen, paintEscapeScree
 import { createAudio, startAudioOnFirstClick, playQueuedSounds } from './audio.js';
 import { listenToKeyboardAndMouse } from './input.js';
 import { stageSceneForScreenshot } from './staging.js';
+import { paintLightningBolt, paintStormWash, paintStormCaption } from './render-storm.js';
 
 const canvas = document.getElementById('lampblack-house');
 const plan = buildHousePlan();
@@ -17,7 +18,7 @@ const renderer = createFrameRenderer(canvas, plan);
 const input = listenToKeyboardAndMouse(canvas);
 const audio = createAudio();
 let night = beginNewNight(plan);
-const frozenForScreenshot = stageSceneForScreenshot(night, new URLSearchParams(location.search).get('shot') ?? '');
+const frozenForScreenshot = stageSceneForScreenshot(night, new URLSearchParams(location.search).get('shot') ?? '', new URLSearchParams(location.search).get('bolt') === '1');
 let lastFrameAt = performance.now();
 
 /** Moves the game on by one frame, depending on which screen is showing. */
@@ -50,15 +51,25 @@ function drawOneFrame() {
     return;
   }
   renderFrame(renderer, night);
-  if (night.mode === 'dead') paintDeathScreen(ctx, night);
-  else if (night.mode === 'escaped') {
+  if (night.mode === 'dead') {
+    paintDeathScreen(ctx, night);
+    paintStormOverTheEndScreen();
+  } else if (night.mode === 'escaped') {
     paintEscapeScreen(ctx, night);
+    paintStormOverTheEndScreen();
     paintTags(ctx, night, ESCAPE_TEXT_COLUMNS);
   } else {
     paintHud(ctx, night);
     paintTags(ctx, night, hudPanelRects(night));
   }
   if (night.mode === 'paused') paintPausedScreen(ctx);
+}
+
+/** The end screens shade the house nearly black, so a strike over them is painted again on top of the shade. */
+function paintStormOverTheEndScreen() {
+  paintStormWash(renderer.ctx, night, 0.06);
+  paintLightningBolt(renderer.ctx, night);
+  paintStormCaption(renderer.ctx, night);
 }
 
 /** One whole frame: play it, draw it, sound it. `dt` is seconds since the last one. */

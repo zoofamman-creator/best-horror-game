@@ -10,6 +10,7 @@ import { lineBeingTold } from './narration.js';
 import { MONO, SERIF, label, panel, paintKeyGlyph } from './hud-parts.js';
 import { paintHouseMap } from './hud-house-map.js';
 import { bannerForThisMoment } from './hud-banner.js';
+import { stormCaptionRect, paintStormCaption } from './render-storm.js';
 
 const BAR = { x: 0, y: VIEW_H - 62, w: VIEW_W, h: 62 };
 const PLATE = { x: 16, y: 14, w: 330, h: 84 };
@@ -21,7 +22,7 @@ const journalRect = (state) => { const n = lessonsLearnedSoFar(state).length; co
 
 /** The parts of the screen the readouts cover, so tags hang somewhere else. */
 export function hudPanelRects(state) {
-  return [BAR, PLATE, BANNER, MAP, WAYS, journalRect(state), ...(lineBeingTold(state) ? [SUBTITLE] : [])];
+  return [BAR, PLATE, BANNER, MAP, WAYS, journalRect(state), ...(lineBeingTold(state) ? [SUBTITLE] : []), ...(stormCaptionRect(state) ? [stormCaptionRect(state)] : [])];
 }
 
 /** The bar along the bottom: what runs out. Oil with the seconds it is worth, matches, pulse, door keys. */
@@ -148,4 +149,5 @@ export function paintHud(ctx, state) {
   paintJournalOfLessons(ctx, state);
   paintThreeWaysToNotBeFound(ctx, state);
   paintNarration(ctx, state);
+  paintStormCaption(ctx, state);
 }

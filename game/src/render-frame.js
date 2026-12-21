@@ -13,6 +13,7 @@ import { lanternLightShapes, lanternIsShining } from './lantern.js';
 import { youCanMakeOutTheGuest } from './guest.js';
 import { hasClearSightline } from './sightlines.js';
 import { flashRevealsBetween } from './storm.js';
+import { paintLightningBolt, paintStormWash, stormShake, paintLongShadows } from './render-storm.js';
 
 export function createFrameRenderer(canvas, plan) {
   const scene = document.createElement('canvas');
@@ -78,13 +79,14 @@ export function renderFrame(renderer, state) {
   paintLooseBoards(sceneCtx, state);
   paintPickupsAndLamps(sceneCtx, state);
   if (guestShows && shining) paintShadowTheGuestCasts(sceneCtx, guest, player.x, player.y);
+  paintLongShadows(sceneCtx, state, [player, ...(guestShows ? [guest] : []), ...(state.listener.awake && flashRevealsBetween(state, state.listener, player) ? [state.listener] : [])]);
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
   paintDarknessWithLightCutOut(sheet, state, shapes);
   layDarknessOverScene(sceneCtx, sheet);
   paintBeamHaze(renderer.glow, state, shapes);
   layHazeOverScene(sceneCtx, renderer.glow, 0.85);
 
-  const shake = state.jolt > 0 ? state.jolt * 7 : 0;
+  const shake = (state.jolt > 0 ? state.jolt * 7 : 0) + stormShake(state);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -103,6 +105,8 @@ export function renderFrame(renderer, state) {
   paintDustInTheBeam(ctx, state, shapes);
   paintFootstepNoise(ctx, state);
   ctx.restore();
+  paintStormWash(ctx, state);
+  paintLightningBolt(ctx, state);
   paintGrainAndVignette(renderer, state);
 }
 

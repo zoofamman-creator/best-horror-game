@@ -7,6 +7,7 @@ import { lightLampAsLure } from './room-lamps.js';
 import { tellThePlayer } from './narration.js';
 import { planRouteOutOfItsSight } from './safe-route.js';
 import { createListener } from './listener.js';
+import { strikeLightning } from './storm.js';
 
 const at = (thing, cx, cy) => { thing.x = cx * CELL; thing.y = cy * CELL; };
 const takeKeys = (state, count) => { state.keys = count; state.pickups.filter((p) => p.kind === 'key').slice(0, count).forEach((p) => { p.taken = true; }); };
@@ -130,8 +131,11 @@ const SCENES = {
   },
 };
 
-/** Sets up the named scene on a fresh night. Returns false (and changes nothing) for an unknown name. */
-export function stageSceneForScreenshot(state, name) {
+/** Where each staged strike's bolt falls on the screen, clear of the text each scene writes there (seed fixes its shape). */
+const BOLTS = { seen: [760, 4107], lure: [560, 2216], death: [380, 9051], escape: [420, 1337] };
+
+/** Sets up the named scene on a fresh night. With `bolt` a strike is frozen at its second peak. Returns false for an unknown name. */
+export function stageSceneForScreenshot(state, name, bolt = false) {
   const scene = SCENES[name];
   if (!scene) return false;
   state.time = 12.4;
@@ -142,5 +146,12 @@ export function stageSceneForScreenshot(state, name) {
   if (name === 'lure') state.camera.x -= 330 / ZOOM; // you stand right of centre, the lamp and what it holds clear of the journal
   if (name === 'escape') state.camera.x = Math.max(0, state.plan.frontDoor.x + state.plan.frontDoor.w / 2 - 225 / ZOOM); // the open door sits in the clear left third
   state.route = planRouteOutOfItsSight(state);
+  if (bolt) {
+    state.time += 0.25; // the second peak of the flash, which stays there because a staged scene does not advance
+    state.storm.next = 99;
+    strikeLightning(state, ...BOLTS[name]);
+    state.storm.at = state.time - 0.25;
+    state.sounds.length = 0;
+  }
   return true;
 }

@@ -3,9 +3,12 @@
 
 import { VIEW_W, VIEW_H, ZOOM, LANTERN, ROOM_LAMP } from './config.js';
 import { shapeOfLightFrom } from './sightlines.js';
+import { flashAt } from './storm.js';
 
 const SOFT = 0.5; // the sheet is drawn at half size and stretched back, which is what softens every shadow's edge
 const EDGE = 8; // and it is a little larger than the view, so its stretched edge never shows
+const AMBIENT_RGB = [26, 34, 64];
+const FLASH_RGB = [104, 126, 196]; // the house under lightning: cold blue-white, but multiplied, so the floor still shows
 const AMBIENT = 'rgb(26,34,64)'; // what the house looks like with no light at all: a cold, near-black plan of itself
 
 const BEAM = [[0, 'rgba(255,232,184,1)'], [0.3, 'rgba(252,184,96,0.92)'], [0.72, 'rgba(196,110,36,0.5)'], [1, 'rgba(80,36,8,0)']];
@@ -38,7 +41,8 @@ export function paintDarknessWithLightCutOut(sheet, state, lanternShapes) {
   const { player, camera } = state;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = AMBIENT;
+  const flash = flashAt(state);
+  ctx.fillStyle = flash > 0 ? `rgb(${AMBIENT_RGB.map((v, i) => Math.round(v + (FLASH_RGB[i] - v) * flash)).join(',')})` : AMBIENT;
   ctx.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
   const scale = ZOOM * SOFT;
   ctx.setTransform(scale, 0, 0, scale, EDGE - camera.x * scale, EDGE - camera.y * scale);
@@ -105,10 +109,12 @@ export function traceEveryLitShape(ctx, state, lanternShapes) {
 }
 
 const MOON = [[0, 'rgba(110,140,220,0.5)'], [1, 'rgba(60,80,160,0)']];
+const MOON_FLASH = [[0, 'rgba(210,228,255,1)'], [0.5, 'rgba(150,180,255,0.55)'], [1, 'rgba(90,120,220,0)']];
 
 /** Cold light leaking through the boarded windows in long slanted slats: blue against the lantern's amber. */
 function paintMoonSlats(ctx, state) {
   const { camera, plan } = state;
+  const flash = flashAt(state);
   const seenW = VIEW_W / ZOOM + 200;
   for (const w of plan.windows) {
     if (w.x < camera.x - 120 || w.x > camera.x + seenW) continue;
@@ -123,7 +129,25 @@ function paintMoonSlats(ctx, state) {
       ctx.lineTo(x0 + 3 + 40 + slat * 10, w.y + dir * 190); ctx.lineTo(x0 - 3 + 40 + slat * 10, w.y + dir * 190);
       ctx.closePath(); ctx.fill();
     }
+    if (flash > 0) paintFlashShafts(ctx, w, dir, flash);
   }
+}
+
+/** Under lightning each window throws three long, hard shafts of white-blue light across the floor. */
+function paintFlashShafts(ctx, w, dir, flash) {
+  const reach = 330;
+  const grad = ctx.createLinearGradient(0, w.y, 0, w.y + dir * reach);
+  for (const [at, colour] of MOON_FLASH) grad.addColorStop(at, colour);
+  ctx.globalAlpha = flash;
+  ctx.fillStyle = grad;
+  for (let slat = -1; slat <= 1; slat++) {
+    const x0 = w.x + slat * 8;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 4, w.y); ctx.lineTo(x0 + 4, w.y);
+    ctx.lineTo(x0 + 4 + 70 + slat * 16, w.y + dir * reach); ctx.lineTo(x0 - 4 + 70 + slat * 16, w.y + dir * reach);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** A fog tile that wraps: soft grey blobs on near-black, drifted across the beam so the air inside it seems to move. */

@@ -4,11 +4,13 @@
 import { ROOM_LAMP } from './config.js';
 import { lanternIsShining } from './lantern.js';
 import { youCanMakeOutTheGuest } from './guest.js';
+import { lightningRevealsEverything } from './storm.js';
 
 /** What the banner says: { title, choice, alarm } or null. A scene may force a caption by setting state.caption. */
 export function bannerForThisMoment(state) {
   if (state.caption) return state.caption;
   if (state.mode !== 'play' && state.mode !== 'paused') return null;
+  if (lightningRevealsEverything(state)) return { title: 'LIGHTNING · YOU ARE SEEN, IT IS SEEN', choice: 'THE HOUSE FLASHES · MOVE AWAY NOW', alarm: true };
   const { guest, listener, player, lamps } = state;
   const shining = lanternIsShining(state);
   const seen = youCanMakeOutTheGuest(state);

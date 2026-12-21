@@ -9,7 +9,7 @@ TMP="${TMPDIR:-/tmp}"
 for NAME in seen lure death escape title; do
   "$CHROME" --headless=new --no-sandbox --hide-scrollbars --window-size=1280,800 --force-device-scale-factor=1 \
     --virtual-time-budget=4000 --enable-logging=stderr --v=0 \
-    --screenshot="$TMP/lampblack-$NAME.png" "http://localhost:$PORT/index.html?shot=$NAME" 2>&1 | grep -i -E "console|uncaught|error" | grep -v -i -E "dbus|gpu|vaapi|gcm|registration" | head -8
+    --screenshot="$TMP/lampblack-$NAME.png" "http://localhost:$PORT/index.html?shot=$NAME&bolt=1" 2>&1 | grep -i -E "console|uncaught|error" | grep -v -i -E "dbus|gpu|vaapi|gcm|registration" | head -8
 done
 python3 - "$TMP" "$HERE/screenshots" <<'PY'
 import sys
