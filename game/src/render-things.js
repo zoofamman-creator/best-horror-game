@@ -1,32 +1,8 @@
-// The small things drawn into the house each frame: you and your lantern, room lamps, keys, flasks, matches and
-// the front door. They are painted in greys before the darkness goes on, and their flames are added after it.
+// The small things drawn into the house each frame: room lamps, keys, flasks, matches and the front door. They are painted in greys before the darkness goes on, and their flames are added after it.
 
 import { CELL, PALETTE } from './config.js';
 import { lanternIsShining } from './lantern.js';
-
-/** Where the lantern hangs: at the end of your arm, a little ahead and to the right of you. */
-export function lanternPosition(player) {
-  return { x: player.x + Math.cos(player.aim) * 15 - Math.sin(player.aim) * 7, y: player.y + Math.sin(player.aim) * 15 + Math.cos(player.aim) * 7 };
-}
-
-export function paintPlayerWithLantern(ctx, player) {
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.rotate(player.aim);
-  const swing = player.moving ? Math.sin(player.stride) * 2.5 : 0;
-  ctx.fillStyle = '#4c4c4c'; // coat
-  ctx.strokeStyle = '#1b1b1b';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.ellipse(-1, 0, 8, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = '#5d5d5d'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(1, 10); ctx.lineTo(14, 7 + swing * 0.3); ctx.stroke(); // the arm holding the lantern out
-  ctx.beginPath(); ctx.moveTo(1, -10); ctx.lineTo(6 + swing, -11); ctx.stroke();
-  ctx.fillStyle = '#b9b9b9'; // head
-  ctx.beginPath(); ctx.arc(1, 0, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#2a2a2a';
-  ctx.fillRect(12, 4, 6, 6); // the lantern's body
-  ctx.restore();
-}
+import { lanternPosition } from './render-player.js';
 
 export function paintPickupsAndLamps(ctx, state) {
   for (const lamp of state.lamps) {

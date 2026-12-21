@@ -1,13 +1,15 @@
-// One frame, in order: the painted house, the things in it, the darkness with every light cut out of it, then what
-// shows through the dark (flames, the Guest's eyes, dust in the beam), then film grain and a vignette.
+// One frame, in order: the painted house and what lies in it, the darkness with every light cut out of it, then
+// what stands in the dark (the route, the Guest, you, the flames, dust in the beam), then film grain and a vignette.
 
-import { VIEW_W, VIEW_H, ZOOM, LANTERN } from './config.js';
+import { VIEW_W, VIEW_H, ZOOM } from './config.js';
 import { paintHouseOnce } from './render-house.js';
-import { createDarknessSheet, paintDarknessWithLightCutOut, layDarknessOverScene, paintDustInTheBeam } from './render-light.js';
-import { paintGuestInTheHouse, paintGuestEyesInTheDark } from './render-guest.js';
-import { paintPlayerWithLantern, paintPickupsAndLamps, paintFrontDoor, paintFlames, paintFootstepNoise } from './render-things.js';
+import { createDarknessSheet, paintDarknessWithLightCutOut, layDarknessOverScene, paintDustInTheBeam, traceEveryLitShape } from './render-light.js';
+import { paintGuestSilhouetteInTheDark, paintGuestWhereLightReachesIt, paintShadowTheGuestCasts } from './render-guest.js';
+import { paintPlayerStanding } from './render-player.js';
+import { paintPickupsAndLamps, paintFrontDoor, paintFlames, paintFootstepNoise } from './render-things.js';
+import { paintRouteOutOfItsSight } from './render-route.js';
 import { lanternLightShapes, lanternIsShining } from './lantern.js';
-import { hasClearSightline, howLitByCone } from './sightlines.js';
+import { youCanMakeOutTheGuest } from './guest.js';
 
 export function createFrameRenderer(canvas, plan) {
   const scene = document.createElement('canvas');
@@ -32,11 +34,23 @@ function makeGrainTile() {
   return tile;
 }
 
-/** Draws the house as the player sees it right now. The HUD and the end screens are drawn on top by their own files. */
+/** The Guest as the dark and the light together show it: a silhouette, then the lit part of it over that. */
+function paintGuestHalfSeen(ctx, state, lanternShapes) {
+  paintGuestSilhouetteInTheDark(ctx, state);
+  ctx.save();
+  traceEveryLitShape(ctx, state, lanternShapes);
+  ctx.clip();
+  paintGuestWhereLightReachesIt(ctx, state);
+  ctx.restore();
+}
+
+/** Draws the house as the player sees it right now. The HUD, tags and end screens are drawn on top by their own files. */
 export function renderFrame(renderer, state) {
   const { ctx, sceneCtx, sheet } = renderer;
   const { camera, guest, player } = state;
   const shapes = lanternLightShapes(state);
+  const shining = lanternIsShining(state);
+  const guestShows = youCanMakeOutTheGuest(state);
 
   const detail = renderer.house.width / state.plan.width;
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -44,8 +58,7 @@ export function renderFrame(renderer, state) {
   sceneCtx.setTransform(ZOOM, 0, 0, ZOOM, -camera.x * ZOOM, -camera.y * ZOOM);
   paintFrontDoor(sceneCtx, state);
   paintPickupsAndLamps(sceneCtx, state);
-  paintGuestInTheHouse(sceneCtx, guest, state.time);
-  paintPlayerWithLantern(sceneCtx, player);
+  if (guestShows && shining) paintShadowTheGuestCasts(sceneCtx, guest, player.x, player.y);
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
   paintDarknessWithLightCutOut(sheet, state, shapes);
   layDarknessOverScene(sceneCtx, sheet);
@@ -59,10 +72,12 @@ export function renderFrame(renderer, state) {
   ctx.drawImage(renderer.scene, 0, 0);
   ctx.scale(ZOOM, ZOOM);
   ctx.translate(-camera.x, -camera.y);
+  paintRouteOutOfItsSight(ctx, state);
+  const guestIsBehindYou = guest.y <= player.y; // whoever stands lower on the floor is drawn in front
+  if (guestShows && guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
+  paintPlayerStanding(ctx, player, shining);
+  if (guestShows && !guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
   paintFlames(ctx, state);
-  const litByBeam = lanternIsShining(state) ? howLitByCone(state.plan, player.x, player.y, player.aim, LANTERN.halfAngle, shapes.beamReach, guest.x, guest.y) : 0;
-  const eyesShow = Math.hypot(guest.x - player.x, guest.y - player.y) < 460 && hasClearSightline(state.plan, player.x, player.y, guest.x, guest.y);
-  paintGuestEyesInTheDark(ctx, guest, litByBeam, eyesShow, state.time);
   paintDustInTheBeam(ctx, state, shapes);
   paintFootstepNoise(ctx, state);
   ctx.restore();
@@ -74,9 +89,9 @@ function paintGrainAndVignette(renderer, state) {
   const ox = Math.floor((state.time * 997) % 192);
   const oy = Math.floor((state.time * 613) % 192);
   for (let y = -oy; y < VIEW_H; y += 192) for (let x = -ox; x < VIEW_W; x += 192) ctx.drawImage(renderer.grain, x, y);
-  const vignette = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.35, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.72);
+  const vignette = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.4, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.75);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
-  vignette.addColorStop(1, 'rgba(0,0,0,0.7)');
+  vignette.addColorStop(1, 'rgba(0,0,0,0.6)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   if (state.jolt > 0.05) { // the frame is quiet, and then not

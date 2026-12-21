@@ -6,7 +6,7 @@ import { shapeOfLightFrom } from './sightlines.js';
 
 const SOFT = 0.5; // the sheet is drawn at half size and stretched back, which is what softens every shadow's edge
 const EDGE = 8; // and it is a little larger than the view, so its stretched edge never shows
-const AMBIENT = 'rgb(9,13,24)'; // what the house looks like with no light at all: a cold, near-black plan of itself
+const AMBIENT = 'rgb(17,24,46)'; // what the house looks like with no light at all: a cold, near-black plan of itself
 
 const BEAM = [[0, 'rgba(255,232,184,1)'], [0.3, 'rgba(252,184,96,0.92)'], [0.72, 'rgba(196,110,36,0.5)'], [1, 'rgba(80,36,8,0)']];
 const SPILL = [[0, 'rgba(255,204,130,0.8)'], [1, 'rgba(120,60,16,0)']];
@@ -89,4 +89,16 @@ export function paintDustInTheBeam(ctx, state, lanternShapes) {
     ctx.fillRect(player.x + Math.cos(angle) * d, player.y + Math.sin(angle) * d, size, size);
   }
   ctx.globalAlpha = 1;
+}
+/** One path made of every lit shape (beam, burning lamps, dawn): clip to it and only what stands in light is drawn. */
+export function traceEveryLitShape(ctx, state, lanternShapes) {
+  const add = (ox, oy, points) => {
+    ctx.moveTo(ox, oy);
+    for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+    ctx.closePath();
+  };
+  ctx.beginPath();
+  if (lanternShapes.beam) add(state.player.x, state.player.y, lanternShapes.beam);
+  for (const lamp of state.lamps) if (lamp.lit) add(lamp.x, lamp.y, lamp.shape);
+  if (state.dawn > 0 && state.dawnShape) add(state.plan.frontDoor.x + state.plan.frontDoor.w / 2, state.plan.frontDoor.y - 3, state.dawnShape);
 }

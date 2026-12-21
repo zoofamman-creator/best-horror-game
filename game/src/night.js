@@ -7,7 +7,8 @@ import { createPlayer, walkCreepAndMakeNoise, followPlayerWithCamera } from './p
 import { createLantern, burnOilWhileShutterIsOpen } from './lantern.js';
 import { createRoomLamps, strikeMatchOnLamp, burnRoomLampsDown } from './room-lamps.js';
 import { createPickups, collectWhatYouWalkOver, tryTheFrontDoor } from './pickups.js';
-import { createGuest, updateGuest, guestWithdrawsAfterTouch } from './guest.js';
+import { createGuest, updateGuest, guestWithdrawsAfterTouch, youCanMakeOutTheGuest } from './guest.js';
+import { planRouteOutOfItsSight } from './safe-route.js';
 import { tellThePlayer } from './narration.js';
 
 /** Everything a night holds, fresh: full lantern, two matches, three pulses, no keys, the Guest in the nursery. */
@@ -32,7 +33,10 @@ export function beginNewNight(plan) {
     lessonLearnedAt: -99,
     jolt: 0,
     dawn: 0,
-    stats: { seconds: 0, lampsStruck: 0, timesHunted: 0, flasks: 0 },
+    stats: { seconds: 0, lampsStruck: 0, timesHunted: 0, flasks: 0, shuttered: 0 },
+    route: null,
+    routeAge: 1,
+    guestLastSeen: null,
   };
   followPlayerWithCamera(state);
   return state;
@@ -54,6 +58,12 @@ export function advanceNight(state, input, dt) {
   burnRoomLampsDown(state, dt);
   collectWhatYouWalkOver(state);
   updateGuest(state, dt);
+  if (youCanMakeOutTheGuest(state)) state.guestLastSeen = { x: state.guest.x, y: state.guest.y };
+  state.routeAge += dt;
+  if (state.routeAge > 0.4) {
+    state.routeAge = 0;
+    state.route = planRouteOutOfItsSight(state);
+  }
   if (state.touched) {
     state.touched = false;
     theGuestTouchesYou(state);

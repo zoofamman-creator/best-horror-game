@@ -19,6 +19,13 @@ export function createGuest(plan) {
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const reachedGoal = (g) => g.goal !== null && distance(g, g.goal) < 26;
 
+/** Whether you can make the Guest out at all: it is near enough and nothing solid stands between you. */
+export function youCanMakeOutTheGuest(state) {
+  const g = state.guest;
+  const p = state.player;
+  return Math.hypot(g.x - p.x, g.y - p.y) < 560 && hasClearSightline(state.plan, p.x, p.y, g.x, g.y);
+}
+
 /** One frame of the Guest: sense now and then, walk every frame, and report a touch. */
 export function updateGuest(state, dt) {
   const g = state.guest;

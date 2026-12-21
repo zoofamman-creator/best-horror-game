@@ -4,8 +4,9 @@
 import { beginNewNight, stepIntoTheHouse, advanceNight, lingerAfterTheEnd } from './night.js';
 import { buildHousePlan } from './house-plan.js';
 import { createFrameRenderer, renderFrame } from './render-frame.js';
-import { paintHud } from './hud.js';
-import { paintTitleScreen, paintPausedScreen, paintDeathScreen, paintEscapeScreen } from './screens.js';
+import { paintHud, hudPanelRects } from './hud.js';
+import { paintTags } from './render-tags.js';
+import { paintTitleScreen, paintPausedScreen, paintDeathScreen, paintEscapeScreen, ESCAPE_TEXT_COLUMNS } from './screens.js';
 import { createAudio, startAudioOnFirstClick, playQueuedSounds } from './audio.js';
 import { listenToKeyboardAndMouse } from './input.js';
 import { stageSceneForScreenshot } from './staging.js';
@@ -50,8 +51,13 @@ function drawOneFrame() {
   }
   renderFrame(renderer, night);
   if (night.mode === 'dead') paintDeathScreen(ctx, night);
-  else if (night.mode === 'escaped') paintEscapeScreen(ctx, night);
-  else paintHud(ctx, night);
+  else if (night.mode === 'escaped') {
+    paintEscapeScreen(ctx, night);
+    paintTags(ctx, night, ESCAPE_TEXT_COLUMNS);
+  } else {
+    paintHud(ctx, night);
+    paintTags(ctx, night, hudPanelRects(night));
+  }
   if (night.mode === 'paused') paintPausedScreen(ctx);
 }
 

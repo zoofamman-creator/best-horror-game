@@ -23,6 +23,7 @@ export function burnOilWhileShutterIsOpen(state, input, dt) {
     tellThePlayer(state, lantern.open ? 'Shutter open. Anything in the house can see this.' : 'Shutter closed. You are dark, and nearly blind.', 3);
   }
   if (lantern.open && lantern.oil > 0) lantern.oil = Math.max(0, lantern.oil - dt / LANTERN.burnSeconds);
+  else state.stats.shuttered += dt;
   if (lantern.oil <= 0 && !lantern.wasDry) {
     lantern.wasDry = true;
     tellThePlayer(state, 'The lantern is dry. Find a flask by feel, or strike a lamp.', 6, 2);

@@ -21,15 +21,17 @@ The front door has **three locks**. Find the three keys and get back to it.
 - A **match** lights a room lamp. The Guest goes to the lamp instead of you for as long as it burns, so a lamp is a lure.
 - Every **key** teaches the Guest something: first it hears walking, then it snuffs your lures, then it waits at the front door.
 - It can touch you three times (**pulse**). The third ends the night.
+- The dotted **route** leads to the next key by the way that crosses the Guest's sight least; tags beside things say what each is doing.
 
 ## Source layout (`game/src`)
 
 - `config.js` every tuning number
-- `house-plan.js` rooms, doorways, furniture, where things lie; `sightlines.js` ray casting for light and sight; `pathfinding.js` how the Guest finds its way
 - `night.js` the rules of one night; `player.js`, `lantern.js`, `room-lamps.js`, `pickups.js`
-- `guest.js` what draws the Guest; `guest-learning.js` what each key teaches it
-- `render-frame.js` one frame in order; `render-house.js`, `render-furniture.js`, `render-things.js`, `render-guest.js` what is painted; `render-light.js` the darkness and the light cut out of it
-- `hud.js`, `screens.js`, `narration.js` readouts, title and end screens, the one line of text
+- `guest.js` what draws the Guest; `guest-learning.js` what each key teaches it; `pathfinding.js` how it finds its way
+- `house-plan.js` rooms, doorways, furniture; `sightlines.js` ray casting for light and sight; `safe-route.js` the route that crosses its sight least
+- `render-frame.js` one frame in order; `render-house.js`, `render-furniture.js`, `render-things.js` what lies in the house; `render-light.js` the darkness and the light cut out of it
+- `render-guest.js` the Guest, silhouette and lit; `render-player.js` you; `render-route.js` the route line; `render-tags.js` the labels beside things
+- `hud.js`, `hud-house-map.js`, `hud-parts.js` readouts and the house map; `screens.js` title, death and escape screens; `narration.js` the one line of text
 - `audio.js` sound made with Web Audio; `input.js` keyboard and mouse
 - `staging.js` screenshot scenes (`?shot=seen|lure|death|escape`); `main.js` the frame loop
 
@@ -41,6 +43,7 @@ The front door has **three locks**. Find the three keys and get back to it.
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 node tools/night-test.mjs        # rules checked without a browser
 tools/take-screenshots.sh        # the four screenshots, from the real game
+python3 tools/contact-sheet.py   # the four laid out the way the judge is shown them
 ```
 
 MIT licensed.

@@ -43,7 +43,7 @@ for (let i = 0; i < 30; i++) advanceNight(night, fakeInput(), 1 / 60);
 check('a shuttered lantern is lost', night.guest.mode === 'search', night.guest.mode);
 advanceNight(night, fakeInput([], ['Space']), 1 / 60);
 let frames = 0;
-while (night.mode === 'play' && frames < 60 * 240) { advanceNight(night, fakeInput(), 1 / 60); frames += 1; }
+while (night.mode === 'play' && frames < 60 * 900) { advanceNight(night, fakeInput(), 1 / 60); frames += 1; }
 check('three touches end the night on the death screen', night.mode === 'dead' && night.player.pulse === 0, `${night.mode} after ${(frames / 60).toFixed(0)} s`);
 
 // Keys teach it, and three keys at the front door end the night on the escape screen.

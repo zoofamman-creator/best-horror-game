@@ -1,69 +1,148 @@
-// How the Guest looks. In the light it is drawn into the house like the furniture, so the dark hides whatever part
-// of it the beam does not reach. In the dark all that shows is two pale points where its face is.
+// How the Guest looks. It stands upright and far taller than you, and it is drawn twice: once as a black shape with
+// two pale eyes, which is all the dark gives you, and once in full, but only inside the shapes your lights reach.
+// A beam that clips its shoulder shows you a shoulder and an arm, and nothing else.
 
 import { PALETTE } from './config.js';
 
-const TALLER_THAN_YOU = 1.3; // drawn a third larger than a person would be
+const FIGURE_HEIGHT = 132; // the figure as drawn below, before it is scaled up
+const TALLER_THAN_DRAWN = 1.25;
+export const GUEST_HEIGHT = FIGURE_HEIGHT * TALLER_THAN_DRAWN; // in the house: more than three times your height
+const INK = '#030409';
+const BONE_IN_LAMPLIGHT = '#e4d6bb';
 
-/** The Guest seen from above: a long shroud dragging behind, arms far too long reaching ahead, a pale face. */
-export function paintGuestInTheHouse(ctx, guest, time) {
-  const sway = Math.sin(guest.stride) * 0.22;
-  ctx.save();
-  ctx.translate(guest.x, guest.y);
-  ctx.rotate(guest.facing);
-  ctx.scale(TALLER_THAN_YOU, TALLER_THAN_YOU);
-  ctx.fillStyle = '#161616'; // the shroud: ragged, longer than a person is tall
-  ctx.strokeStyle = '#4b4b4b';
-  ctx.lineWidth = 1.5;
+function traceShroud(ctx, sway, time) {
   ctx.beginPath();
-  ctx.moveTo(10, -11);
-  ctx.quadraticCurveTo(-6, -19, -30, -13 + sway * 10);
-  for (let i = 0; i < 6; i++) ctx.lineTo(-44 - (i % 2) * 16 - Math.sin(time * 2 + i) * 3, -12 + i * 5 + sway * 14);
-  ctx.quadraticCurveTo(-6, 19, 10, 11);
+  ctx.moveTo(-13 + sway, -101);
+  ctx.quadraticCurveTo(-22, -60, -25, -8);
+  const raggedHem = [[-28, 5], [-21, -6], [-16, 8], [-10, -4], [-4, 10], [3, -5], [9, 7], [15, -6], [21, 6], [27, -8]];
+  for (const [x, y] of raggedHem) ctx.lineTo(x + Math.sin(time * 1.7 + x) * 1.3, y);
+  ctx.quadraticCurveTo(22, -60, 13 + sway, -101);
+  ctx.quadraticCurveTo(sway, -109, -13 + sway, -101);
   ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  for (const side of [-1, 1]) { // arms: two joints too many, held out ahead of it
-    const reach = 40 + Math.sin(guest.stride + side) * 6;
-    ctx.strokeStyle = '#d9d9d9';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(4, side * 10);
-    ctx.lineTo(18, side * (21 + sway * 8 * side));
-    ctx.lineTo(reach - 8, side * 13);
-    ctx.lineTo(reach, side * (7 - sway * 5));
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    for (let finger = -1; finger <= 1; finger++) {
-      ctx.beginPath();
-      ctx.moveTo(reach, side * (7 - sway * 5));
-      ctx.lineTo(reach + 13, side * (7 - sway * 5) + finger * 6);
-      ctx.stroke();
+}
+
+/** Shoulder, elbow, wrist. The arm on the side of whatever draws it is held out; the other hangs past its knees. */
+function armJoints(side, reaching, sway, time) {
+  const shoulder = { x: side * 12 + sway, y: -98 };
+  if (!reaching) return [shoulder, { x: side * 23 + sway * 0.5, y: -60 }, { x: side * 19, y: -22 }];
+  const bob = Math.sin(time * 1.3) * 2;
+  return [shoulder, { x: side * 29, y: -87 + bob }, { x: side * 51, y: -77 + bob * 1.6 }];
+}
+
+function traceFingers(ctx, wrist, side, reaching, time) {
+  ctx.beginPath();
+  for (let finger = 0; finger < 4; finger++) {
+    const fan = (finger - 1.5) * (reaching ? 0.3 : 0.17);
+    const toward = reaching ? (side > 0 ? 0.22 : Math.PI - 0.22) : Math.PI / 2;
+    const angle = toward + fan + Math.sin(time * 2 + finger) * 0.05;
+    const length = 19 - Math.abs(finger - 1.5) * 2.4;
+    ctx.moveTo(wrist.x, wrist.y);
+    ctx.lineTo(wrist.x + Math.cos(angle) * length, wrist.y + Math.sin(angle) * length);
+  }
+}
+
+function paintArm(ctx, side, reaching, sway, time, inFull) {
+  const [shoulder, elbow, wrist] = armJoints(side, reaching, sway, time);
+  const traceBones = () => { ctx.beginPath(); ctx.moveTo(shoulder.x, shoulder.y); ctx.lineTo(elbow.x, elbow.y); ctx.lineTo(wrist.x, wrist.y); };
+  ctx.strokeStyle = INK; ctx.lineWidth = 6.4; traceBones(); ctx.stroke();
+  ctx.lineWidth = 3.4; traceFingers(ctx, wrist, side, reaching, time); ctx.stroke();
+  if (!inFull) return;
+  ctx.strokeStyle = BONE_IN_LAMPLIGHT; ctx.lineWidth = 3.3; traceBones(); ctx.stroke();
+  ctx.lineWidth = 1.7; traceFingers(ctx, wrist, side, reaching, time); ctx.stroke();
+  ctx.fillStyle = BONE_IN_LAMPLIGHT;
+  ctx.beginPath(); ctx.arc(elbow.x, elbow.y, 2.6, 0, Math.PI * 2); ctx.arc(wrist.x, wrist.y, 2.4, 0, Math.PI * 2); ctx.fill();
+}
+
+function paintMaskFace(ctx, x, y, reachSide, inFull) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(reachSide * 0.16);
+  ctx.beginPath(); ctx.ellipse(0, 0, 8.6, 12.6, 0, 0, Math.PI * 2);
+  if (inFull) {
+    ctx.fillStyle = PALETTE.bone; ctx.fill();
+    ctx.fillStyle = 'rgba(70,48,26,0.45)'; // the side turned away from the light
+    ctx.beginPath(); ctx.ellipse(-reachSide * 4.4, 1, 5, 11.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000'; // sockets too tall to be eyes, and a mouth that is only a slot
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * 3.5, -2.6, 2.5, 4.3, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(0, 7.2, 1.4, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(2, -12); ctx.lineTo(0.5, -8); ctx.lineTo(2.4, -6.4); ctx.stroke();
+  } else {
+    ctx.fillStyle = INK; ctx.fill();
+    ctx.strokeStyle = 'rgba(150,170,215,0.3)'; ctx.lineWidth = 1.2; ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = 'rgba(239,230,214,0.12)'; ctx.beginPath(); ctx.arc(side * 3.5, -2.6, 2.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PALETTE.bone; ctx.beginPath(); ctx.arc(side * 3.5, -2.6, 1.25, 0, Math.PI * 2); ctx.fill();
     }
   }
-  ctx.fillStyle = '#f1f1f1'; // the face, turned up toward you
-  ctx.beginPath();
-  ctx.ellipse(8, 0, 9, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#060606';
-  ctx.beginPath(); ctx.ellipse(11, -4.5, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(11, 4.5, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
-/** Two pale points in the dark, drawn over the darkness: fainter the better the Guest is lit (then you see it instead). */
-export function paintGuestEyesInTheDark(ctx, guest, howLit, visible, time) {
-  if (!visible) return;
-  const alpha = 0.55 * (1 - Math.min(1, howLit * 3)) * (0.8 + 0.2 * Math.sin(time * 3.1));
-  if (alpha <= 0.02) return;
+/**
+ * The whole figure with its feet at (x, y). `inFull` false is the silhouette: black cloth, a cold rim, two eyes.
+ * `inFull` true is what light shows: lamp-coloured cloth with its folds, bone arms, and the mask it has for a face.
+ */
+export function paintGuestStanding(ctx, x, y, scale, reachSide, time, stride, inFull) {
+  const sway = Math.sin(stride) * 2.2;
   ctx.save();
-  ctx.translate(guest.x, guest.y);
-  ctx.rotate(guest.facing);
-  ctx.scale(TALLER_THAN_YOU, TALLER_THAN_YOU);
-  ctx.fillStyle = PALETTE.bone;
-  ctx.globalAlpha = alpha;
-  ctx.beginPath(); ctx.arc(11, -4.5, 1.8, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(11, 4.5, 1.8, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  paintArm(ctx, -reachSide, false, sway, time, inFull);
+  traceShroud(ctx, sway, time);
+  if (inFull) {
+    const cloth = ctx.createLinearGradient(reachSide * 28, 0, -reachSide * 28, 0);
+    cloth.addColorStop(0, '#b78a4c');
+    cloth.addColorStop(0.5, '#4f3c27');
+    cloth.addColorStop(1, '#16110c');
+    ctx.fillStyle = cloth; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+    for (let fold = -2; fold <= 2; fold++) { ctx.beginPath(); ctx.moveTo(fold * 5 + sway, -97); ctx.quadraticCurveTo(fold * 9, -50, fold * 10.5, -3); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = INK; ctx.fill();
+    ctx.strokeStyle = 'rgba(150,170,215,0.26)'; ctx.lineWidth = 1.3; ctx.stroke();
+  }
+  const face = { x: sway * 1.5 + reachSide * 3, y: -116 };
+  ctx.strokeStyle = inFull ? '#a6977d' : INK; ctx.lineWidth = inFull ? 4 : 5.4;
+  ctx.beginPath(); ctx.moveTo(sway, -101); ctx.lineTo(face.x, face.y + 9); ctx.stroke();
+  paintArm(ctx, reachSide, true, sway, time, inFull);
+  paintMaskFace(ctx, face.x, face.y, reachSide, inFull);
   ctx.restore();
+}
+
+/** +1 or -1: the side of whatever draws it right now, a burning lamp or you. Its long arm goes out that way. */
+export function whichWayTheGuestReaches(state) {
+  const g = state.guest;
+  const toward = g.mode === 'drawn' && g.goal ? g.goal : state.player;
+  return toward.x >= g.x ? 1 : -1;
+}
+
+export function paintGuestSilhouetteInTheDark(ctx, state) {
+  const g = state.guest;
+  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, false);
+}
+
+/** Call with the canvas clipped to the lit shapes: only the part of it standing in light gets drawn. */
+export function paintGuestWhereLightReachesIt(ctx, state) {
+  const g = state.guest;
+  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, true);
+}
+
+/** The shadow it throws down your beam: a long dark wedge on the floor behind it, pointing away from the lantern. */
+export function paintShadowTheGuestCasts(ctx, guest, lanternX, lanternY) {
+  const d = Math.hypot(guest.x - lanternX, guest.y - lanternY);
+  if (d < 1) return;
+  const ux = (guest.x - lanternX) / d;
+  const uy = (guest.y - lanternY) / d;
+  ctx.fillStyle = 'rgba(0,0,0,0.82)';
+  ctx.beginPath();
+  ctx.moveTo(guest.x - uy * 15, guest.y + ux * 15);
+  ctx.lineTo(guest.x + ux * 210 - uy * 52, guest.y + uy * 210 + ux * 52);
+  ctx.lineTo(guest.x + ux * 210 + uy * 52, guest.y + uy * 210 - ux * 52);
+  ctx.lineTo(guest.x + uy * 15, guest.y - ux * 15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(guest.x, guest.y, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
 }
