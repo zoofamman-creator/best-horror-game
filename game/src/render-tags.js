@@ -70,6 +70,7 @@ const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 export function paintTags(ctx, state, rectsToKeepClear) {
   const taken = [...rectsToKeepClear];
   const { camera } = state;
+  const you = { x: (state.player.x - camera.x) * ZOOM - 34, y: (state.player.y - camera.y) * ZOOM - 100, w: 68, h: 130 };
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.textBaseline = 'alphabetic';
   for (const tag of tagsForThisFrame(state)) {
@@ -82,11 +83,12 @@ export function paintTags(ctx, state, rectsToKeepClear) {
     const bottom = (tag.bottom - camera.y) * ZOOM;
     if (sx < -30 || sx > VIEW_W + 30 || bottom < 0 || top > VIEW_H) continue;
     const middle = (top + bottom) / 2 - h / 2;
+    const keepOffYou = tag.text.startsWith('LANTERN OPEN') || tag.text.startsWith('SHUTTERED') || tag.text.startsWith('LANTERN DRY') ? [] : [you];
     const tries = [[sx - w / 2, top - h - 16], [sx + 34, middle], [sx - 34 - w, middle], [sx - w / 2, bottom + 14], [sx - w / 2, top - h * 2 - 24], [sx + 34, top - h - 16], [sx - 34 - w, bottom + 14]];
     let box = null;
     for (const [x, y] of tries) {
       const candidate = { x: clamp(x, 8, VIEW_W - w - 8), y: clamp(y, 8, VIEW_H - h - 8), w, h };
-      if (!taken.some((other) => overlaps(other, candidate))) { box = candidate; break; }
+      if (![...taken, ...keepOffYou].some((other) => overlaps(other, candidate))) { box = candidate; break; }
     }
     if (!box) continue;
     taken.push(box);

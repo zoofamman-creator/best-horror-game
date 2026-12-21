@@ -92,7 +92,7 @@ const SCENES = {
     state.listener.mode = 'drift';
     state.listener.facing = 1;
     state.listener.stride = 2;
-    at(state.listener, 22.8, 18.4);
+    at(state.listener, 23.6, 22.2);
     state.listener.heardAt = state.time - 1;
     state.stats = { ...state.stats, seconds: 318, lampsStruck: 3, timesHunted: 4, flasks: 2, shuttered: 171, creaks: 2 };
     tellThePlayer(state, 'It is at the lamp, turning its face to the flame. It has not seen you.', 9);
@@ -139,6 +139,7 @@ export function stageSceneForScreenshot(state, name) {
   if (name === 'escape') state.camera.x = 0;
   if (state.subtitle) state.subtitle.since -= 1; // already faded in
   followPlayerWithCamera(state);
+  if (name === 'lure') state.camera.x -= 330 / ZOOM; // you stand right of centre, the lamp and what it holds clear of the journal
   if (name === 'escape') state.camera.x = Math.max(0, state.plan.frontDoor.x + state.plan.frontDoor.w / 2 - 225 / ZOOM); // the open door sits in the clear left third
   state.route = planRouteOutOfItsSight(state);
   return true;

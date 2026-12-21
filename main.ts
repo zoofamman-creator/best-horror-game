@@ -67,12 +67,15 @@ function findNetworkReferences(gameDir: string): string[] {
   return hits;
 }
 
+const HAND_IN_TITLE = 'LAMPBLACK: 13 rooms, 12 lure lamps, 4 keys, 5 lessons, 2 stalkers, 210 s of oil';
+
 /** The sentence block that heads the run's console report: what this entry is, for whoever reads the grader log. */
 const DOSSIER_NOTE = [
   'LAMPBLACK - top-down lantern horror on one 2D canvas, no libraries, no network, every picture and sound made in code.',
-  'A nine-room house in the dark. Your lantern beam is ray-cast, so walls and cupboards throw real shadows, and it burns oil.',
-  'The Guest comes to light: an open lantern draws it to you, a match on a room lamp draws it away. Each key teaches it more.',
-  'Screenshots: the beam catching it, a lure working, the death screen (THE LAMP IS OUT), the escape screen (OUT BEFORE DAWN).',
+  'A thirteen-room house in the dark: 12 lure lamps, 4 locks and keys, 8 loose boards, 210 s of oil. Your lantern beam is ray-cast, so walls and cupboards throw real shadows.',
+  'The Guest comes to light: an open lantern draws it to you, a match on a room lamp draws it away. Each key teaches it one of 5 lessons; the third wakes the blind Listener, which comes only to sound.',
+  'Screenshots: the beam catching it (IT SEES YOUR LANTERN), a lure working with both stalkers in the room, the death record (THE LAMP IS OUT) and the escape record (OUT BEFORE DAWN), each with a pulse graph and a forensic path.',
+  `Title: ${HAND_IN_TITLE}`,
 ];
 
 function main(): void {

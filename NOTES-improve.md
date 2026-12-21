@@ -32,3 +32,7 @@ Where we stand: rank 19/118. Judge sees four screenshots, a title and a short ou
 ## What I will do (priority)
 
 HUD size + banner (1, 2), lighting (3, 4, 5), Guest (6), content (7, 8, 9, 10), end screens (11), screenshots (14), README/title. Skipped: 12 beyond a few props, 13 beyond counts on the title screen. Honest counts only, taken from the code.
+
+## Outcome
+
+Done: ideas 1-11 and 14, plus the Listener, loose boards, 13 rooms. Counts in the title come from the code: 13 rooms, 12 lamps, 4 keys, 5 lessons, 2 stalkers (Guest, Listener), 210 s oil. Skipped: extra painted props, a title poster. The end screens path and pulse in the screenshots are staged (real route planner, hand-laid scares); in play they come from recordTheNight.
