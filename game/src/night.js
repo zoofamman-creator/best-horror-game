@@ -9,6 +9,7 @@ import { createRoomLamps, strikeMatchOnLamp, burnRoomLampsDown } from './room-la
 import { createPickups, collectWhatYouWalkOver, tryTheFrontDoor } from './pickups.js';
 import { createGuest, updateGuest, guestWithdrawsAfterTouch, youCanMakeOutTheGuest } from './guest.js';
 import { planRouteOutOfItsSight } from './safe-route.js';
+import { createListener, updateListener, listenerWithdraws } from './listener.js';
 import { tellThePlayer } from './narration.js';
 
 /** Everything a night holds, fresh: full lantern, two matches, three pulses, no keys, the Guest in the nursery. */
@@ -23,6 +24,8 @@ export function beginNewNight(plan) {
     lamps: createRoomLamps(plan),
     pickups: createPickups(plan),
     guest: createGuest(plan),
+    listener: createListener(plan),
+    touchedBy: 'guest',
     matches: LANTERN.startMatches,
     keys: 0,
     noise: null,
@@ -33,7 +36,7 @@ export function beginNewNight(plan) {
     lessonLearnedAt: -99,
     jolt: 0,
     dawn: 0,
-    stats: { seconds: 0, lampsStruck: 0, timesHunted: 0, flasks: 0, shuttered: 0 },
+    stats: { seconds: 0, lampsStruck: 0, timesHunted: 0, flasks: 0, shuttered: 0, listenerCalls: 0, creaks: 0, touches: 0, path: [], pulseTrace: [], sightings: [], touchAt: [], nextSample: 0 },
     route: null,
     routeAge: 1,
     guestLastSeen: null,
@@ -58,6 +61,8 @@ export function advanceNight(state, input, dt) {
   burnRoomLampsDown(state, dt);
   collectWhatYouWalkOver(state);
   updateGuest(state, dt);
+  updateListener(state, dt);
+  recordTheNight(state, dt);
   if (youCanMakeOutTheGuest(state)) state.guestLastSeen = { x: state.guest.x, y: state.guest.y };
   state.routeAge += dt;
   if (state.routeAge > 0.4) {
@@ -79,6 +84,8 @@ function theGuestTouchesYou(state) {
   p.mercy = 2.6;
   state.jolt = 1.5;
   state.sounds.push('touch');
+  state.stats.touches += 1;
+  state.stats.touchAt.push({ x: p.x, y: p.y, by: state.touchedBy });
   state.lantern.oil = Math.max(0, state.lantern.oil - 0.06);
   if (p.pulse <= 0) {
     state.mode = 'dead';
@@ -86,8 +93,9 @@ function theGuestTouchesYou(state) {
     return;
   }
   guestWithdrawsAfterTouch(state);
+  listenerWithdraws(state);
   const where = roomAt(state.plan, p.x, p.y);
-  tellThePlayer(state, `It touched you${where ? ' in ' + where.name.toLowerCase() : ''}. It took something and withdrew. Pulse ${p.pulse} of 3.`, 5, 3);
+  tellThePlayer(state, `${state.touchedBy === 'listener' ? 'The Listener' : 'It'} touched you${where ? ' in ' + where.name.toLowerCase() : ''}. It took something and withdrew. Pulse ${p.pulse} of 3.`, 5, 3);
 }
 
 function escapeIntoTheDawn(state) {
@@ -101,4 +109,23 @@ function escapeIntoTheDawn(state) {
 export function lingerAfterTheEnd(state, dt) {
   state.time += dt;
   state.jolt = Math.max(0, state.jolt - dt * 1.5);
+}
+
+/**
+ * Keeps the record the end screens draw: where you walked, a pulse reading twice a second (calm shuttered in the
+ * dark, racing when something is close or has seen you) and where the Guest was seen.
+ */
+function recordTheNight(state, dt) {
+  const st = state.stats;
+  if (state.time < st.nextSample) return;
+  st.nextSample = state.time + 0.5;
+  const { player, guest, listener } = state;
+  const near = Math.min(Math.hypot(guest.x - player.x, guest.y - player.y), listener.awake ? Math.hypot(listener.x - player.x, listener.y - player.y) : 9999);
+  const fear = Math.max(0, 1 - near / 420) * 60 + (guest.mode === 'hunt' ? 18 : 0) + (state.jolt > 0.3 ? 14 : 0) + (player.creeping ? -6 : player.moving ? 6 : 0);
+  st.pulseTrace.push(Math.round(66 + fear + Math.sin(state.time * 2.1) * 2));
+  if (st.pulseTrace.length > 600) st.pulseTrace.shift();
+  st.path.push({ x: Math.round(player.x), y: Math.round(player.y) });
+  if (st.path.length > 900) st.path.shift();
+  if (guest.mode === 'hunt' && Math.hypot(guest.x - player.x, guest.y - player.y) < 560) st.sightings.push({ x: Math.round(guest.x), y: Math.round(guest.y) });
+  if (st.sightings.length > 60) st.sightings.shift();
 }

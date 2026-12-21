@@ -5,7 +5,7 @@ export const LANTERN = {
   halfAngle: 0.56,
   spill: 80,
   shutteredSpill: 36,
-  burnSeconds: 150, // a full lantern, held open
+  burnSeconds: 210, // a full lantern, held open
   flaskRefill: 0.4,
   startMatches: 2,
 };
@@ -16,6 +16,20 @@ export const ROOM_LAMP = {
   reach: 50,
   snuffAfter: 1.4, // once it has learned to snuff, a lure only lasts until it arrives plus this
 };
+
+export const LISTENER = {
+  radius: 14,
+  driftSpeed: 40,
+  comesSpeed: 112, // faster than the Guest, but it only ever goes where a sound was
+  hearsWalkingAt: 330,
+  hearsCreakAt: 520,
+  catchAt: 24,
+  wakesAtKeys: 3,
+};
+
+export const CREAK = { radius: 310, w: 64, h: 28 }; // a loose board: loud even when you creep
+
+export const KEYS_NEEDED = 4;
 
 export const GUEST = {
   radius: 15,
@@ -51,7 +65,7 @@ export const PALETTE = {
 };
 
 export const CELL = 40;
-export const COLS = 44;
+export const COLS = 58;
 export const ROWS = 28;
 export const VIEW_W = 1280;
 export const VIEW_H = 800;

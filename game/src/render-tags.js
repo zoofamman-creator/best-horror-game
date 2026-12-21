@@ -41,11 +41,11 @@ export function tagsForThisFrame(state) {
   for (const item of state.pickups) {
     if (item.taken || !inYourView(item.x, item.y, shining ? 360 : 90)) continue;
     const next = LESSONS[state.keys + 1];
-    const text = item.kind === 'key' ? `KEY ${state.keys + 1} OF 3 · THEN ${next ? next.rule : 'RUN'}` : item.kind === 'oil' ? `OIL +${Math.round(LANTERN.flaskRefill * 100)}%` : 'MATCH +1 LURE';
+    const text = item.kind === 'key' ? `KEY ${state.keys + 1} OF 4 · THEN ${next ? next.rule : 'RUN'}` : item.kind === 'oil' ? `OIL +${Math.round(LANTERN.flaskRefill * 100)}%` : 'MATCH +1 LURE';
     tags.push({ x: item.x, top: item.y - 14, bottom: item.y + 14, text, strong: false });
   }
   const door = plan.frontDoor;
-  if (state.dawn > 0 || inYourView(door.x + door.w / 2, door.y - 20, 300)) tags.push({ x: door.x + door.w / 2, top: door.y - 30, bottom: door.y + 4, text: `FRONT DOOR · ${state.keys} OF 3 LOCKS OPEN`, strong: false });
+  if (state.dawn > 0 || inYourView(door.x + door.w / 2, door.y - 20, 300)) tags.push({ x: door.x + door.w / 2, top: door.y - 30, bottom: door.y + 4, text: `FRONT DOOR · ${state.keys} OF 4 LOCKS OPEN`, strong: false });
   const route = state.route;
   if (route && route.points.length > 1 && state.dawn === 0) {
     const at = pointAlongRoute(route, 120);

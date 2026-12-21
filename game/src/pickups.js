@@ -1,6 +1,6 @@
 // Things picked up by walking over them (keys, oil flasks, matches) and the front door with its three locks.
 
-import { LANTERN } from './config.js';
+import { LANTERN, KEYS_NEEDED } from './config.js';
 import { guestLearnsWhenAKeyIsTaken } from './guest-learning.js';
 import { tellThePlayer } from './narration.js';
 
@@ -43,10 +43,10 @@ export function tryTheFrontDoor(state) {
   const p = state.player;
   const near = Math.abs(p.x - (door.x + door.w / 2)) < 46 && door.y - p.y < 34;
   if (!near) { state.doorTold = false; return false; }
-  if (state.keys >= 3) return true;
+  if (state.keys >= KEYS_NEEDED) return true;
   if (!state.doorTold) {
     state.doorTold = true;
-    tellThePlayer(state, `Three locks on the front door. You hold ${state.keys} of the keys.`, 4);
+    tellThePlayer(state, `Four locks on the front door. You hold ${state.keys} of the keys.`, 4);
   }
   return false;
 }

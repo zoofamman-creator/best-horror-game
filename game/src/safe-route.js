@@ -1,7 +1,7 @@
 // The route line: the way to the next key (or the front door) that spends the fewest steps where the Guest could
 // see you. It is the house plan in your head, redrawn a few times a second as the Guest moves.
 
-import { CELL, COLS, ROWS, GUEST } from './config.js';
+import { CELL, COLS, ROWS, GUEST, KEYS_NEEDED } from './config.js';
 import { isWallCell } from './house-plan.js';
 import { hasClearSightline } from './sightlines.js';
 
@@ -12,7 +12,7 @@ const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 export function whereYouNeedToGoNext(state) {
   const door = state.plan.frontDoor;
   let goal = { x: door.x + door.w / 2, y: door.y - 22, name: 'THE FRONT DOOR' };
-  if (state.keys >= 3) return goal;
+  if (state.keys >= KEYS_NEEDED) return goal;
   let nearest = Infinity;
   for (const item of state.pickups) {
     if (item.kind !== 'key' || item.taken) continue;

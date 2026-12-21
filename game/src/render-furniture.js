@@ -125,7 +125,7 @@ const PAINTERS = {
     for (let i = 0; i < 5; i++) line(ctx, x + 8, y + 16 + i * 30, x + w - 10, y + 24 + i * 30 + scatter(i, 5) * 8, '#2c2c2c', 4);
   },
 };
-const SAME_AS = { wardrobe: 'cupboard', toychest: 'cupboard', dresser: 'cupboard', pantry: 'cupboard', icebox: 'cupboard', cabinet: 'cupboard', shelf: 'cupboard', clock: 'cupboard', coatrack: 'cupboard', console: 'table', sidetable: 'table', counter: 'table', bench: 'table', rocker: 'armchair', sink: 'basin', toilet: 'basin' };
+const SAME_AS = { altar: 'cupboard', statue: 'cupboard', cask: 'crates', pew: 'bench', planter: 'table', pallet: 'table', wardrobe: 'cupboard', toychest: 'cupboard', dresser: 'cupboard', pantry: 'cupboard', icebox: 'cupboard', cabinet: 'cupboard', shelf: 'cupboard', clock: 'cupboard', coatrack: 'cupboard', console: 'table', sidetable: 'table', counter: 'table', bench: 'table', rocker: 'armchair', sink: 'basin', toilet: 'basin' };
 
 /** Paints one piece of furniture at its place in the house. */
 export function paintFurniture(ctx, f) {

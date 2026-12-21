@@ -8,12 +8,13 @@ export const LESSONS = [
   { afterKeys: 0, rule: 'IT COMES TO LIGHT', note: 'Your open lantern is seen. A struck lamp lures it.' },
   { afterKeys: 1, rule: 'IT KNOWS YOUR STEP', note: 'Walking is heard now. Hold SHIFT to creep.' },
   { afterKeys: 2, rule: 'IT SNUFFS THE LAMPS', note: 'A lure dies when it arrives. Time it.' },
-  { afterKeys: 3, rule: 'IT WAITS AT THE DOOR', note: 'Lure it off, then run for the locks.' },
+  { afterKeys: 3, rule: 'IT WAKES THE LISTENER', note: 'Blind, deaf to lamps. Creep. Mind the loose boards.' },
+  { afterKeys: 4, rule: 'IT WAITS AT THE DOOR', note: 'Lure it off, then run for the locks.' },
 ];
 
 export const guestHearsFootsteps = (state) => state.keys >= 1;
 export const guestSnuffsLamps = (state) => state.keys >= 2;
-export const guestWaitsAtTheDoor = (state) => state.keys >= 3;
+export const guestWaitsAtTheDoor = (state) => state.keys >= 4;
 
 /** The lessons learned so far: what the journal in the corner of the screen lists. */
 export function lessonsLearnedSoFar(state) {

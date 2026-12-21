@@ -16,7 +16,7 @@ const fakeInput = (held = [], pressed = []) => ({ mouseX: 640, mouseY: 300, clic
 const plan = buildHousePlan();
 const fromStart = floodStepsToward(plan, plan.playerStart.x, plan.playerStart.y);
 const reach = (p) => fromStart[Math.floor(p.y / CELL) * COLS + Math.floor(p.x / CELL)];
-const everySpot = [...plan.keySpots, ...plan.oilSpots, ...plan.matchSpots, ...plan.lampSpots, plan.guestStart];
+const everySpot = [...plan.keySpots, plan.listenerStart, ...plan.oilSpots, ...plan.matchSpots, ...plan.lampSpots, plan.guestStart];
 check('every key, flask, match and lamp can be walked to', everySpot.every((s) => reach(s) > 0), everySpot.map(reach).join(','));
 check('nothing to pick up is inside furniture', [...plan.keySpots, ...plan.oilSpots, ...plan.matchSpots, plan.playerStart].every((s) => !isBlockedForWalking(plan, s.x, s.y, 8)));
 check('every room is reachable', plan.rooms.every((r) => reach({ x: (r.x + 0.5) * CELL, y: (r.y + 0.5) * CELL }) >= 0));
@@ -46,15 +46,15 @@ let frames = 0;
 while (night.mode === 'play' && frames < 60 * 900) { advanceNight(night, fakeInput(), 1 / 60); frames += 1; }
 check('three touches end the night on the death screen', night.mode === 'dead' && night.player.pulse === 0, `${night.mode} after ${(frames / 60).toFixed(0)} s`);
 
-// Keys teach it, and three keys at the front door end the night on the escape screen.
+// Keys teach it, and four keys at the front door end the night on the escape screen.
 night = beginNewNight(plan);
 stepIntoTheHouse(night);
 night.guest.x = 3 * CELL; night.guest.y = 3 * CELL;
 for (const key of plan.keySpots) { night.player.x = key.x; night.player.y = key.y; night.guest.x = 20 * CELL; night.guest.y = 13 * CELL; night.lantern.open = false; advanceNight(night, fakeInput(), 1 / 60); }
-check('three keys are held and four lessons learned', night.keys === 3 && lessonsLearnedSoFar(night).length === 4, `${night.keys} keys`);
+check('four keys are held and five lessons learned', night.keys === 4 && lessonsLearnedSoFar(night).length === 5, `${night.keys} keys`);
 night.player.x = plan.frontDoor.x + 40; night.player.y = plan.frontDoor.y - 14;
 advanceNight(night, fakeInput(), 1 / 60);
-check('the front door opens with three keys', night.mode === 'escaped' && night.dawn === 1, night.mode);
+check('the front door opens with four keys', night.mode === 'escaped' && night.dawn === 1, night.mode);
 
 // Walking: the player cannot leave the house or walk through furniture, and can cross a doorway.
 night = beginNewNight(plan);
@@ -63,4 +63,17 @@ night.guest.x = 3 * CELL; night.guest.y = 3 * CELL; night.lantern.open = false;
 for (let i = 0; i < 60 * 30; i++) advanceNight(night, fakeInput(['KeyW']), 1 / 60);
 check('walking north from the start crosses into the hall and stops at a wall', roomAt(plan, night.player.x, night.player.y)?.id === 'hall' && !isBlockedForWalking(plan, night.player.x, night.player.y, 10), roomAt(plan, night.player.x, night.player.y)?.id);
 
+// The Listener sleeps until the third key, ignores a lit lamp, and comes to a creaking board.
+night = beginNewNight(plan);
+stepIntoTheHouse(night);
+check('the Listener is asleep at the start', !night.listener.awake);
+night.keys = 3; night.lantern.open = false; night.guest.x = 3 * CELL; night.guest.y = 3 * CELL;
+night.player.x = 31 * CELL; night.player.y = 13.5 * CELL; night.listener.x = 38 * CELL; night.listener.y = 13.5 * CELL;
+for (let i = 0; i < 20; i++) advanceNight(night, fakeInput(), 1 / 60);
+check('the Listener wakes with the third key', night.listener.awake);
+night.player.x = plan.creaks[2].x + 10; night.player.y = plan.creaks[2].y + 10;
+for (let i = 0; i < 30; i++) advanceNight(night, fakeInput(['ShiftLeft', 'KeyD']), 1 / 60);
+check('creeping on a loose board still makes a noise', night.stats.creaks > 0, `${night.stats.creaks} creaks`);
+check('the Listener comes to the board', night.listener.mode === 'comes', night.listener.mode);
+check('every creaking board can be reached', plan.creaks.every((c) => reach({ x: c.x + 10, y: c.y + 10 }) > 0));
 process.exit(failures === 0 ? 0 : 1);

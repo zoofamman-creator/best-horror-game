@@ -50,7 +50,7 @@ function paintWhatRunsOut(ctx, state) {
   label(ctx, `${state.player.pulse} TOUCH${state.player.pulse === 1 ? '' : 'ES'} LEFT`, x + w - 14, y + 118, PALETTE.bone, 18, 'right');
   label(ctx, 'DOOR KEYS', x + 16, y + 158);
   for (let i = 0; i < 3; i++) paintKeyGlyph(ctx, x + 142 + i * 44, y + 151, i < state.keys ? PALETTE.amber : PALETTE.amberDim);
-  label(ctx, `${state.keys} OF 3`, x + w - 14, y + 158, PALETTE.bone, 18, 'right');
+  label(ctx, `${state.keys} OF 4`, x + w - 14, y + 158, PALETTE.bone, 18, 'right');
 }
 
 /** Top centre: the game's name and the room you are standing in. */
@@ -66,7 +66,7 @@ function paintNameAndRoom(ctx, state) {
 function paintMapPanel(ctx, state) {
   panel(ctx, MAP.x, MAP.y, MAP.w, MAP.h);
   label(ctx, 'THE HOUSE · 9 ROOMS · 8 LAMPS', MAP.x + 12, MAP.y + 22, PALETTE.amberSoft, 14);
-  paintHouseMap(ctx, state, MAP.x + 12, MAP.y + 30, 0.158);
+  paintHouseMap(ctx, state, MAP.x + 12, MAP.y + 30, 0.121);
   label(ctx, '● you   ◆ key   ▲ it', MAP.x + MAP.w / 2, MAP.y + MAP.h - 8, 'rgba(239,230,214,0.75)', 12.5, 'center', 500);
 }
 

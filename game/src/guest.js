@@ -35,7 +35,7 @@ export function updateGuest(state, dt) {
     decideWhatDrawsIt(state);
   }
   walkTowardWhatDrawsIt(state, dt);
-  if (g.mode !== 'recoil' && state.player.mercy <= 0 && distance(g, state.player) < GUEST.catchAt) state.touched = true;
+  if (g.mode !== 'recoil' && state.player.mercy <= 0 && distance(g, state.player) < GUEST.catchAt) { state.touched = true; state.touchedBy = 'guest'; }
 }
 
 /** Whether the Guest can see the player: an open lantern from far along a sightline, a shuttered one only by touch. */
@@ -94,7 +94,7 @@ function decideWhatDrawsIt(state) {
     return;
   }
   const noise = state.noise;
-  if (guestHearsFootsteps(state) && noise && state.time - noise.at < 0.25 && distance(g, noise) < noise.radius) {
+  if ((guestHearsFootsteps(state) || noise?.kind === 'creak') && noise && state.time - noise.at < 0.25 && distance(g, noise) < (noise.kind === 'creak' ? 520 : noise.radius)) {
     if (g.mode !== 'listen') tellThePlayer(state, 'It heard that. Stand still.', 3);
     g.mode = 'listen';
     g.goal = { x: noise.x, y: noise.y };

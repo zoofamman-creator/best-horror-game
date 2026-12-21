@@ -1,7 +1,7 @@
 // You: walking or creeping through the house, bumping into walls and furniture, aiming the lantern with the mouse,
 // and making noise. Walking is the reason to stop: each step can be heard once the Guest has learned your step.
 
-import { PLAYER, VIEW_W, VIEW_H, ZOOM } from './config.js';
+import { PLAYER, CREAK, VIEW_W, VIEW_H, ZOOM } from './config.js';
 import { isBlockedForWalking } from './house-plan.js';
 
 export function createPlayer(plan) {
@@ -35,6 +35,7 @@ export function walkCreepAndMakeNoise(state, input, dt) {
   } else {
     p.stepTimer = Math.min(p.stepTimer, 0.12);
   }
+  stepOnLooseBoards(state, p, dt);
   if (p.mercy > 0) p.mercy -= dt;
 }
 
@@ -53,4 +54,19 @@ export function followPlayerWithCamera(state) {
   const seenH = VIEW_H / ZOOM;
   camera.x = Math.max(0, Math.min(plan.width - seenW, player.x - seenW / 2));
   camera.y = Math.max(0, Math.min(plan.height - seenH, player.y - seenH / 2));
+}
+
+/** A loose board cries out under any step, creeping or not, about twice a second while you stay on it. */
+function stepOnLooseBoards(state, p, dt) {
+  p.creakTimer = Math.max(0, (p.creakTimer ?? 0) - dt);
+  if (!p.moving || p.creakTimer > 0) return;
+  for (const board of state.plan.creaks) {
+    if (p.x > board.x && p.x < board.x + board.w && p.y > board.y && p.y < board.y + board.h) {
+      p.creakTimer = 0.9;
+      state.noise = { x: p.x, y: p.y, radius: CREAK.radius, at: state.time, kind: 'creak' };
+      state.sounds.push('creak');
+      state.stats.creaks += 1;
+      return;
+    }
+  }
 }

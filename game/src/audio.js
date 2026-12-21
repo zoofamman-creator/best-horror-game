@@ -62,6 +62,7 @@ function hiss(audio, seconds, level, cutoff) {
 
 const NOISES = {
   step: (a) => hiss(a, 0.09, 0.5, 300),
+  creak: (a) => { tone(a, 180, 0.7, 0.22, 'sawtooth', 95); tone(a, 133, 0.7, 0.15, 'square', 70); },
   shutter: (a) => tone(a, 900, 0.05, 0.2, 'square', 300),
   match: (a) => hiss(a, 0.5, 0.35, 5000),
   snuff: (a) => hiss(a, 0.25, 0.25, 900),
