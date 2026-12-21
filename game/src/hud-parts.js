@@ -29,7 +29,7 @@ export function paintStatGrid(ctx, x, y, columns, cellW, cellH, stats) {
     const cx = x + (i % columns) * cellW;
     const cy = y + Math.floor(i / columns) * cellH;
     panel(ctx, cx, cy, cellW - 10, cellH - 10);
-    label(ctx, String(value), cx + (cellW - 10) / 2, cy + cellH * 0.5, PALETTE.bone, 42, 'center');
-    label(ctx, caption, cx + (cellW - 10) / 2, cy + cellH - 24, PALETTE.amberSoft, 13.5, 'center');
+    label(ctx, String(value), cx + (cellW - 10) / 2, cy + cellH * 0.55, PALETTE.bone, 44, 'center');
+    label(ctx, caption, cx + (cellW - 10) / 2, cy + cellH - 20, PALETTE.amberSoft, 15.5, 'center');
   });
 }

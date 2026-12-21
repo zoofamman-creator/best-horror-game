@@ -61,9 +61,9 @@ export function paintFlames(ctx, state) {
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
   };
-  for (const lamp of state.lamps) if (lamp.lit) flame(lamp.x, lamp.y, 30 + Math.sin(state.time * 11 + lamp.x) * 3);
+  for (const lamp of state.lamps) if (lamp.lit) { flame(lamp.x, lamp.y, 46 + Math.sin(state.time * 11 + lamp.x) * 4); flame(lamp.x, lamp.y, 120); }
   const at = lanternPosition(state.player);
-  if (lanternIsShining(state)) flame(at.x, at.y, 16 * state.lantern.flicker);
+  if (lanternIsShining(state)) { flame(at.x, at.y, 24 * state.lantern.flicker); ctx.globalAlpha = 0.35; flame(at.x, at.y, 110 * state.lantern.flicker); ctx.globalAlpha = 1; }
   else if (state.lantern.oil > 0) flame(at.x, at.y, 5);
   if (state.dawn > 0) { // the open doorway: daylight itself, brighter than anything the house has held all night
     const door = state.plan.frontDoor;
@@ -90,4 +90,14 @@ export function paintFootstepNoise(ctx, state) {
   ctx.beginPath(); ctx.arc(noise.x, noise.y, 18 + (noise.radius - 18) * age, 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
+}
+/** Loose boards: pale, warped planks with a dark crack and nail heads. They look like the rest of the floor until you are close. */
+export function paintLooseBoards(ctx, state) {
+  for (const b of state.plan.creaks) {
+    ctx.fillStyle = 'rgba(210,205,190,0.22)'; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h * 0.33); ctx.lineTo(b.x + b.w, b.y + b.h * 0.3); ctx.moveTo(b.x, b.y + b.h * 0.7); ctx.lineTo(b.x + b.w, b.y + b.h * 0.74); ctx.stroke();
+    ctx.fillStyle = 'rgba(240,235,220,0.6)';
+    for (const nx of [4, b.w - 4]) for (const ny of [b.h * 0.15, b.h * 0.52, b.h * 0.88]) ctx.fillRect(b.x + nx - 1, b.y + ny - 1, 2, 2);
+  }
 }

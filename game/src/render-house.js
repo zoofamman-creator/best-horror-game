@@ -5,6 +5,10 @@ import { CELL, COLS, ROWS } from './config.js';
 import { isWallCell, LEFT_BEHIND } from './house-plan.js';
 import { paintFurniture, paintThingLeftBehind, scatter } from './render-furniture.js';
 
+const ROOM_TINT = {
+  nursery: '#d9b4b4', bedroom: '#d8c0a0', bathroom: '#a8c8c8', study: '#c9a77c', hall: '#c8b48e', kitchen: '#b4c4a0',
+  parlour: '#d2a98c', vestibule: '#b8b8cc', workshop: '#c0b090', chapel: '#b8a0cc', archive: '#c8b078', greenhouse: '#9cc89c', coldstore: '#a0b8d8',
+};
 const DETAIL = 2; // painted at twice its size so floorboards and furniture stay sharp when the camera is close
 
 const FLOOR_PAINTERS = {
@@ -50,6 +54,14 @@ export function paintHouseOnce(plan) {
     ctx.beginPath(); ctx.rect(room.x * CELL, room.y * CELL, room.w * CELL, room.h * CELL); ctx.clip();
     FLOOR_PAINTERS[room.floor](ctx, room.x * CELL, room.y * CELL, room.w * CELL, room.h * CELL);
     ctx.restore();
+  }
+  for (const room of plan.rooms) { // each room has its own dye, so the house is not one grey: the light multiplies with it
+    const tint = ROOM_TINT[room.id];
+    if (!tint) continue;
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = tint;
+    ctx.fillRect(room.x * CELL, room.y * CELL, room.w * CELL, room.h * CELL);
+    ctx.globalCompositeOperation = 'source-over';
   }
   paintWallsAndThresholds(ctx, plan);
   for (const [kind, x, y, w, h] of LEFT_BEHIND) paintThingLeftBehind(ctx, kind, x * CELL, y * CELL, w * CELL, h * CELL);

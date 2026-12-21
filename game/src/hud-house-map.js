@@ -43,12 +43,18 @@ export function paintHouseMap(ctx, state, left, top, scale) {
   if (it) {
     const [x, y] = at(it.x, it.y);
     ctx.strokeStyle = PALETTE.bone; ctx.fillStyle = PALETTE.bone; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 7, y + 6); ctx.lineTo(x - 7, y + 6); ctx.closePath();
     if (seenNow) ctx.fill(); else ctx.stroke();
+  }
+  const ear = state.listener;
+  if (ear.awake && state.time - ear.heardAt < 4) { // the map shows the Listener only just after it has called out
+    const [x, y] = at(ear.x, ear.y);
+    ctx.strokeStyle = '#9fd0ff'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x - 4.5, y - 4.5); ctx.lineTo(x + 4.5, y + 4.5); ctx.moveTo(x + 4.5, y - 4.5); ctx.lineTo(x - 4.5, y + 4.5); ctx.stroke();
   }
   const [px, py] = at(state.player.x, state.player.y);
   ctx.fillStyle = PALETTE.amber;
-  ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = PALETTE.amber; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(state.player.aim) * 11, py + Math.sin(state.player.aim) * 11); ctx.stroke();
 }

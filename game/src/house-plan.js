@@ -90,6 +90,7 @@ export function buildHousePlan() {
     matchSpots: spots(MATCH_SPOTS),
     lampSpots: spots(LAMP_SPOTS),
     creaks: CREAK_SPOTS.map(([x, y]) => ({ x: px(x), y: px(y), w: CREAK.w, h: CREAK.h })),
+    windows: boardedWindows(),
     listenerStart: { x: px(45), y: px(25.6) },
     playerStart: { x: px(33), y: px(24.4) },
     guestStart: { x: px(4.5), y: px(7.5) },
@@ -98,6 +99,17 @@ export function buildHousePlan() {
     height: px(ROWS),
   };
   return plan;
+}
+
+/** Where the boarded windows are in the outer north and south walls (the painter and the moonlight both read this). */
+function boardedWindows() {
+  const found = [];
+  for (const cy of [0, ROWS - 1]) {
+    for (let cx = 1; cx < COLS - 1; cx++) {
+      if ((cx * 7 + cy * 3) % 5 === 2 && !(cx === 32 || cx === 33)) found.push({ cx, cy, x: cx * CELL + CELL / 2, y: cy === 0 ? CELL : ROWS * CELL - CELL, down: cy === 0 });
+    }
+  }
+  return found;
 }
 
 /** True where a cell is wall (or off the plan). */

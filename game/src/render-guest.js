@@ -5,7 +5,7 @@
 import { PALETTE } from './config.js';
 
 const FIGURE_HEIGHT = 132; // the figure as drawn below, before it is scaled up
-const TALLER_THAN_DRAWN = 1.25;
+const TALLER_THAN_DRAWN = 1.75;
 export const GUEST_HEIGHT = FIGURE_HEIGHT * TALLER_THAN_DRAWN; // in the house: more than three times your height
 const INK = '#030409';
 const BONE_IN_LAMPLIGHT = '#e4d6bb';
@@ -53,10 +53,14 @@ function paintArm(ctx, side, reaching, sway, time, inFull) {
   ctx.beginPath(); ctx.arc(elbow.x, elbow.y, 2.6, 0, Math.PI * 2); ctx.arc(wrist.x, wrist.y, 2.4, 0, Math.PI * 2); ctx.fill();
 }
 
-function paintMaskFace(ctx, x, y, reachSide, inFull) {
+/** Its eyes tell you its mind: red while it hunts, amber at a flame, bone while it searches, dim while it drifts. */
+const EYES = { hunt: '#ff4a2a', drawn: '#ffc260', search: '#efe6d6', listen: '#9fd0ff', drift: '#8a8f9c', recoil: '#8a8f9c' };
+
+function paintMaskFace(ctx, x, y, reachSide, inFull, mode, time) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(reachSide * 0.16);
+  const tilt = mode === 'listen' ? 0.38 * reachSide : mode === 'search' ? Math.sin(time * 2.2) * 0.42 : mode === 'hunt' ? reachSide * 0.22 + Math.sin(time * 30) * 0.02 : reachSide * 0.16;
+  ctx.rotate(tilt);
   ctx.beginPath(); ctx.ellipse(0, 0, 8.6, 12.6, 0, 0, Math.PI * 2);
   if (inFull) {
     ctx.fillStyle = PALETTE.bone; ctx.fill();
@@ -71,8 +75,13 @@ function paintMaskFace(ctx, x, y, reachSide, inFull) {
     ctx.fillStyle = INK; ctx.fill();
     ctx.strokeStyle = 'rgba(150,170,215,0.3)'; ctx.lineWidth = 1.2; ctx.stroke();
     for (const side of [-1, 1]) {
-      ctx.fillStyle = 'rgba(239,230,214,0.12)'; ctx.beginPath(); ctx.arc(side * 3.5, -2.6, 2.9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = PALETTE.bone; ctx.beginPath(); ctx.arc(side * 3.5, -2.6, 1.25, 0, Math.PI * 2); ctx.fill();
+      const eye = EYES[mode] ?? EYES.drift;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; // a glow round each eye, readable across a dark room
+      const glow = ctx.createRadialGradient(side * 3.5, -2.6, 0, side * 3.5, -2.6, mode === 'hunt' ? 11 : 7);
+      glow.addColorStop(0, eye); glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = mode === 'hunt' ? 0.9 : 0.5; ctx.fillStyle = glow; ctx.fillRect(side * 3.5 - 12, -14, 24, 24);
+      ctx.restore();
+      ctx.fillStyle = eye; ctx.beginPath(); ctx.ellipse(side * 3.5, -2.6, 1.5, mode === 'hunt' ? 2.6 : 1.5, 0, 0, Math.PI * 2); ctx.fill();
     }
   }
   ctx.restore();
@@ -82,14 +91,14 @@ function paintMaskFace(ctx, x, y, reachSide, inFull) {
  * The whole figure with its feet at (x, y). `inFull` false is the silhouette: black cloth, a cold rim, two eyes.
  * `inFull` true is what light shows: lamp-coloured cloth with its folds, bone arms, and the mask it has for a face.
  */
-export function paintGuestStanding(ctx, x, y, scale, reachSide, time, stride, inFull) {
+export function paintGuestStanding(ctx, x, y, scale, reachSide, time, stride, inFull, mode = 'drift') {
   const sway = Math.sin(stride) * 2.2;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  paintArm(ctx, -reachSide, false, sway, time, inFull);
+  paintArm(ctx, -reachSide, mode === 'hunt', sway, time, inFull); // while it hunts, both arms come out
   traceShroud(ctx, sway, time);
   if (inFull) {
     const cloth = ctx.createLinearGradient(reachSide * 28, 0, -reachSide * 28, 0);
@@ -108,7 +117,7 @@ export function paintGuestStanding(ctx, x, y, scale, reachSide, time, stride, in
   ctx.strokeStyle = inFull ? '#a6977d' : INK; ctx.lineWidth = inFull ? 4 : 5.4;
   ctx.beginPath(); ctx.moveTo(sway, -101); ctx.lineTo(face.x, face.y + 9); ctx.stroke();
   paintArm(ctx, reachSide, true, sway, time, inFull);
-  paintMaskFace(ctx, face.x, face.y, reachSide, inFull);
+  paintMaskFace(ctx, face.x, face.y, reachSide, inFull, mode, time);
   ctx.restore();
 }
 
@@ -121,13 +130,13 @@ export function whichWayTheGuestReaches(state) {
 
 export function paintGuestSilhouetteInTheDark(ctx, state) {
   const g = state.guest;
-  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, false);
+  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, false, g.mode);
 }
 
 /** Call with the canvas clipped to the lit shapes: only the part of it standing in light gets drawn. */
 export function paintGuestWhereLightReachesIt(ctx, state) {
   const g = state.guest;
-  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, true);
+  paintGuestStanding(ctx, g.x, g.y, TALLER_THAN_DRAWN, whichWayTheGuestReaches(state), state.time, g.stride, true, g.mode);
 }
 
 /** The shadow it throws down your beam: a long dark wedge on the floor behind it, pointing away from the lantern. */

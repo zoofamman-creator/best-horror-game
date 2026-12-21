@@ -3,19 +3,21 @@
 
 import { VIEW_W, VIEW_H, ZOOM } from './config.js';
 import { paintHouseOnce } from './render-house.js';
-import { createDarknessSheet, paintDarknessWithLightCutOut, layDarknessOverScene, paintDustInTheBeam, traceEveryLitShape } from './render-light.js';
+import { createDarknessSheet, createGlowSheet, paintBeamHaze, layHazeOverScene, paintDarknessWithLightCutOut, layDarknessOverScene, paintDustInTheBeam, traceEveryLitShape } from './render-light.js';
 import { paintGuestSilhouetteInTheDark, paintGuestWhereLightReachesIt, paintShadowTheGuestCasts } from './render-guest.js';
+import { paintListenerSilhouette, paintListenerWhereLightReachesIt, paintListeningRing } from './render-listener.js';
 import { paintPlayerStanding } from './render-player.js';
-import { paintPickupsAndLamps, paintFrontDoor, paintFlames, paintFootstepNoise } from './render-things.js';
+import { paintPickupsAndLamps, paintLooseBoards, paintFrontDoor, paintFlames, paintFootstepNoise } from './render-things.js';
 import { paintRouteOutOfItsSight } from './render-route.js';
 import { lanternLightShapes, lanternIsShining } from './lantern.js';
 import { youCanMakeOutTheGuest } from './guest.js';
+import { hasClearSightline } from './sightlines.js';
 
 export function createFrameRenderer(canvas, plan) {
   const scene = document.createElement('canvas');
   scene.width = VIEW_W;
   scene.height = VIEW_H;
-  return { canvas, ctx: canvas.getContext('2d'), house: paintHouseOnce(plan), scene, sceneCtx: scene.getContext('2d'), sheet: createDarknessSheet(), grain: makeGrainTile() };
+  return { canvas, ctx: canvas.getContext('2d'), house: paintHouseOnce(plan), scene, sceneCtx: scene.getContext('2d'), sheet: createDarknessSheet(), glow: createGlowSheet(), grain: makeGrainTile() };
 }
 
 function makeGrainTile() {
@@ -44,6 +46,20 @@ function paintGuestHalfSeen(ctx, state, lanternShapes) {
   ctx.restore();
 }
 
+/** The Listener, only once it is awake and nothing solid stands between you and it. */
+function paintListenerHalfSeen(ctx, state, lanternShapes) {
+  const { listener, player } = state;
+  if (!listener.awake) return;
+  paintListeningRing(ctx, state);
+  if (Math.hypot(listener.x - player.x, listener.y - player.y) > 560 || !hasClearSightline(state.plan, player.x, player.y, listener.x, listener.y)) return;
+  paintListenerSilhouette(ctx, state);
+  ctx.save();
+  traceEveryLitShape(ctx, state, lanternShapes);
+  ctx.clip();
+  paintListenerWhereLightReachesIt(ctx, state);
+  ctx.restore();
+}
+
 /** Draws the house as the player sees it right now. The HUD, tags and end screens are drawn on top by their own files. */
 export function renderFrame(renderer, state) {
   const { ctx, sceneCtx, sheet } = renderer;
@@ -57,11 +73,14 @@ export function renderFrame(renderer, state) {
   sceneCtx.drawImage(renderer.house, camera.x * detail, camera.y * detail, (VIEW_W / ZOOM) * detail, (VIEW_H / ZOOM) * detail, 0, 0, VIEW_W, VIEW_H);
   sceneCtx.setTransform(ZOOM, 0, 0, ZOOM, -camera.x * ZOOM, -camera.y * ZOOM);
   paintFrontDoor(sceneCtx, state);
+  paintLooseBoards(sceneCtx, state);
   paintPickupsAndLamps(sceneCtx, state);
   if (guestShows && shining) paintShadowTheGuestCasts(sceneCtx, guest, player.x, player.y);
   sceneCtx.setTransform(1, 0, 0, 1, 0, 0);
   paintDarknessWithLightCutOut(sheet, state, shapes);
   layDarknessOverScene(sceneCtx, sheet);
+  paintBeamHaze(renderer.glow, state, shapes);
+  layHazeOverScene(sceneCtx, renderer.glow, 0.85);
 
   const shake = state.jolt > 0 ? state.jolt * 7 : 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -77,6 +96,7 @@ export function renderFrame(renderer, state) {
   if (guestShows && guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
   paintPlayerStanding(ctx, player, shining);
   if (guestShows && !guestIsBehindYou) paintGuestHalfSeen(ctx, state, shapes);
+  paintListenerHalfSeen(ctx, state, shapes);
   paintFlames(ctx, state);
   paintDustInTheBeam(ctx, state, shapes);
   paintFootstepNoise(ctx, state);

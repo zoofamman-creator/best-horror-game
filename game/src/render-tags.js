@@ -7,6 +7,7 @@ import { lanternIsShining } from './lantern.js';
 import { LESSONS } from './guest-learning.js';
 import { youCanMakeOutTheGuest } from './guest.js';
 import { pointAlongRoute } from './safe-route.js';
+import { LISTENER_HEIGHT } from './render-listener.js';
 import { GUEST_HEIGHT } from './render-guest.js';
 import { PLAYER_HEIGHT } from './render-player.js';
 import { MONO } from './hud-parts.js';
@@ -25,11 +26,17 @@ export function tagsForThisFrame(state) {
   const { player, guest, plan } = state;
   const shining = lanternIsShining(state);
   const tags = [];
+  const boardTags = [];
   const inYourView = (x, y, reach) => Math.hypot(x - player.x, y - player.y) < reach && hasClearSightline(plan, player.x, player.y, x, y);
   if (youCanMakeOutTheGuest(state)) {
     const doing = state.dawn > 0 ? 'STOPPED WHERE THE DAYLIGHT STARTS' : WHAT_THE_GUEST_IS_DOING[guest.mode];
     tags.push({ x: guest.x, top: guest.y - GUEST_HEIGHT, bottom: guest.y, text: `THE GUEST · ${doing}`, strong: true });
   }
+  const ear = state.listener;
+  if (ear.awake && Math.hypot(ear.x - player.x, ear.y - player.y) < 560 && hasClearSightline(plan, player.x, player.y, ear.x, ear.y)) {
+    tags.push({ x: ear.x, top: ear.y - LISTENER_HEIGHT, bottom: ear.y, text: `THE LISTENER · ${ear.mode === 'comes' ? 'COMING TO A SOUND' : ear.mode === 'recoil' ? 'WITHDRAWING' : 'BLIND, LISTENING'}`, strong: true });
+  }
+  for (const board of plan.creaks) if (inYourView(board.x + board.w / 2, board.y + board.h / 2, shining ? 150 : 70)) boardTags.push({ x: board.x + board.w / 2, top: board.y, bottom: board.y + board.h, text: 'LOOSE BOARD · LOUD WHEN CREPT ON', strong: false });
   if (state.dawn === 0) {
     const you = shining ? 'LANTERN OPEN · IT CAN SEE THIS' : state.lantern.oil <= 0 ? 'LANTERN DRY · YOU ARE DARK' : 'SHUTTERED · IT CANNOT SEE YOU';
     tags.push({ x: player.x, top: player.y + 12 - PLAYER_HEIGHT, bottom: player.y + 14, text: you, strong: false });
@@ -52,7 +59,8 @@ export function tagsForThisFrame(state) {
     const verdict = route.stepsInItsSight > 0 ? `CROSSES ITS SIGHT FOR ${route.stepsInItsSight} STEPS` : 'OUT OF ITS SIGHT';
     tags.push({ x: at.x, top: at.y - 6, bottom: at.y + 6, text: `ROUTE TO ${route.goal.name} · ${verdict}`, strong: false });
   }
-  return tags;
+  tags.push(...boardTags);
+  return tags.slice(0, 6);
 }
 
 const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -65,7 +73,7 @@ export function paintTags(ctx, state, rectsToKeepClear) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.textBaseline = 'alphabetic';
   for (const tag of tagsForThisFrame(state)) {
-    const size = tag.strong ? 21 : 17;
+    const size = tag.strong ? 23 : 18;
     ctx.font = `700 ${size}px ${MONO}`;
     const w = ctx.measureText(tag.text).width + 22;
     const h = size + 15;

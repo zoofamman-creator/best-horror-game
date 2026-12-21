@@ -1,7 +1,7 @@
 // The rules of one night: what a new night starts with, what happens each frame, what a touch costs, and how the
 // night ends (the lamp goes out, or you are out before dawn).
 
-import { LANTERN } from './config.js';
+import { LANTERN, ZOOM } from './config.js';
 import { roomAt } from './house-plan.js';
 import { createPlayer, walkCreepAndMakeNoise, followPlayerWithCamera } from './player.js';
 import { createLantern, burnOilWhileShutterIsOpen } from './lantern.js';
@@ -108,6 +108,10 @@ function escapeIntoTheDawn(state) {
 /** After the night has ended the house keeps flickering behind the end screen, but nothing in it moves. */
 export function lingerAfterTheEnd(state, dt) {
   state.time += dt;
+  if (state.mode === 'escaped') { // the view slides so the open door sits in the clear left third of the screen
+    const want = Math.max(0, state.plan.frontDoor.x + state.plan.frontDoor.w / 2 - 225 / ZOOM);
+    state.camera.x += (want - state.camera.x) * Math.min(1, dt * 2.5);
+  }
   state.jolt = Math.max(0, state.jolt - dt * 1.5);
 }
 
