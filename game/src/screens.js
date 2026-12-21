@@ -4,6 +4,7 @@
 import { VIEW_W, VIEW_H, PALETTE } from './config.js';
 import { roomAt } from './house-plan.js';
 import { paintGuestStanding } from './render-guest.js';
+import { paintWidowCloseUp } from './render-widow.js';
 import { MONO, SERIF, label } from './hud-parts.js';
 import { paintDebrief } from './screens-debrief.js';
 
@@ -17,7 +18,7 @@ function centred(ctx, text, x, y, font, colour) {
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const shareShuttered = (state) => `${Math.round((100 * state.stats.shuttered) / Math.max(1, state.stats.seconds))}%`;
 
-export const TITLE_COUNTS = '13 ROOMS · 12 LURE LAMPS · 4 KEYS · 5 LESSONS · 2 STALKERS · 210 s OF OIL';
+export const TITLE_COUNTS = '13 ROOMS · 12 LURE LAMPS · 4 KEYS · 5 LESSONS · 4 STALKERS · 210 s OF OIL · LIGHTNING STORM';
 
 export function paintTitleScreen(ctx, time) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -71,18 +72,34 @@ function paintGuestOverTheDroppedLantern(ctx, time) {
   ctx.restore();
 }
 
+/** The Widow's lunge: her face fills the left of the frame, hair streaming past it, over the dropped lantern. */
+function paintWidowLunge(ctx, time) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, 446, VIEW_H); ctx.clip();
+  const glow = ctx.createRadialGradient(230, 330, 0, 230, 330, 380);
+  glow.addColorStop(0, 'rgba(150,170,230,0.3)'); glow.addColorStop(1, 'rgba(150,170,230,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, 446, VIEW_H);
+  paintWidowCloseUp(ctx, 228, 300, 215, time);
+  ctx.restore();
+  ctx.save(); ctx.translate(330, 740); ctx.rotate(1.35); // your lantern, on its side
+  ctx.fillStyle = '#0d0b08'; ctx.fillRect(-13, -20, 26, 40);
+  ctx.fillStyle = PALETTE.amber; ctx.fillRect(-8, -12, 16, 22);
+  ctx.restore();
+}
+
 /** Death: the lantern is on the floor, the Guest is over it, and the night is laid out as a record on the right. */
 export function paintDeathScreen(ctx, state) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(2,2,5,0.88)';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  paintGuestOverTheDroppedLantern(ctx, state.time);
+  if (state.touchedBy === 'widow') paintWidowLunge(ctx, state.time);
+  else paintGuestOverTheDroppedLantern(ctx, state.time);
   const x = 450;
   const w = 814;
   const s = state.stats;
   const room = roomAt(state.plan, state.player.x, state.player.y);
   centred(ctx, 'THE LAMP IS OUT', x + w / 2, 84, `700 74px ${SERIF}`, PALETTE.amber);
-  centred(ctx, `${state.touchedBy === 'listener' ? 'The Listener' : 'It'} found you in ${room ? room.name.toLowerCase() : 'a doorway'}. That was the third touch.`, x + w / 2, 126, `italic 25px ${SERIF}`, PALETTE.bone);
+  centred(ctx, `${{ listener: 'The Listener', widow: 'The Widow', grin: 'The Ceiling Grin' }[state.touchedBy] ?? 'It'} found you in ${room ? room.name.toLowerCase() : 'a doorway'}. That was the third touch.`, x + w / 2, 126, `italic 25px ${SERIF}`, PALETTE.bone);
   paintDebrief(ctx, state, x, 148, w, [
     [clock(s.seconds), 'YOU LASTED'], [`${state.keys} / 4`, 'KEYS FOUND'], [s.timesHunted, 'TIMES IT SAW YOU'],
     [s.lampsStruck, 'LAMPS STRUCK'], [s.creaks, 'BOARDS CREAKED'], [shareShuttered(state), 'SHUTTERED'],
