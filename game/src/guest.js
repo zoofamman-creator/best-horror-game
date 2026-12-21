@@ -9,6 +9,7 @@ import { lanternIsShining } from './lantern.js';
 import { nearestBurningLamp, snuffLamp } from './room-lamps.js';
 import { guestHearsFootsteps, guestSnuffsLamps, guestWaitsAtTheDoor } from './guest-learning.js';
 import { tellThePlayer } from './narration.js';
+import { flashRevealsBetween } from './storm.js';
 
 const SENSE_EVERY = 0.2;
 
@@ -23,7 +24,7 @@ const reachedGoal = (g) => g.goal !== null && distance(g, g.goal) < 26;
 export function youCanMakeOutTheGuest(state) {
   const g = state.guest;
   const p = state.player;
-  return Math.hypot(g.x - p.x, g.y - p.y) < 560 && hasClearSightline(state.plan, p.x, p.y, g.x, g.y);
+  return (Math.hypot(g.x - p.x, g.y - p.y) < 560 && hasClearSightline(state.plan, p.x, p.y, g.x, g.y)) || flashRevealsBetween(state, g, p);
 }
 
 /** One frame of the Guest: sense now and then, walk every frame, and report a touch. */
@@ -42,6 +43,7 @@ export function updateGuest(state, dt) {
 export function guestSeesYourLight(state) {
   const g = state.guest;
   const d = distance(g, state.player);
+  if (flashRevealsBetween(state, g, state.player)) return true; // lightning lights you up, shuttered or not
   if (!lanternIsShining(state)) return d < GUEST.bumpsIntoYouAt;
   return d < 150 || (d < GUEST.seesLanternAt && hasClearSightline(state.plan, g.x, g.y, state.player.x, state.player.y));
 }

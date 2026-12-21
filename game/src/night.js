@@ -11,6 +11,7 @@ import { createGuest, updateGuest, guestWithdrawsAfterTouch, youCanMakeOutTheGue
 import { planRouteOutOfItsSight } from './safe-route.js';
 import { createListener, updateListener, listenerWithdraws } from './listener.js';
 import { tellThePlayer } from './narration.js';
+import { createStorm, advanceStorm } from './storm.js';
 
 /** Everything a night holds, fresh: full lantern, two matches, three pulses, no keys, the Guest in the nursery. */
 export function beginNewNight(plan) {
@@ -40,6 +41,7 @@ export function beginNewNight(plan) {
     route: null,
     routeAge: 1,
     guestLastSeen: null,
+    storm: createStorm(),
   };
   followPlayerWithCamera(state);
   return state;
@@ -60,6 +62,7 @@ export function advanceNight(state, input, dt) {
   strikeMatchOnLamp(state, input);
   burnRoomLampsDown(state, dt);
   collectWhatYouWalkOver(state);
+  advanceStorm(state, dt);
   updateGuest(state, dt);
   updateListener(state, dt);
   recordTheNight(state, dt);

@@ -1,5 +1,5 @@
 // Sound, all of it made here with the Web Audio API: a low drone, a heartbeat that quickens as the Guest nears,
-// and short noises for steps, the shutter, a match, a key, and the moment it sees you. No sound files.
+// and short noises for steps, the shutter, a match, a key, thunder, and the moment it sees you. No sound files.
 
 export function createAudio() {
   return { context: null, master: null, heartbeatAt: 0 };
@@ -71,6 +71,8 @@ const NOISES = {
   lesson: (a) => { tone(a, 110, 2.4, 0.4, 'triangle', 104); tone(a, 164, 2.4, 0.2, 'sine', 155); },
   seen: (a) => { tone(a, 233, 1.1, 0.3, 'sawtooth', 220); tone(a, 247, 1.1, 0.3, 'sawtooth', 262); },
   touch: (a) => { tone(a, 70, 0.9, 0.7, 'sine', 30); hiss(a, 0.4, 0.5, 500); },
+  crack: (a) => { hiss(a, 0.35, 0.9, 7000); tone(a, 2400, 0.12, 0.25, 'square', 300); },
+  thunder: (a) => { hiss(a, 2.6, 0.9, 170); tone(a, 52, 2.4, 0.55, 'sawtooth', 26); tone(a, 38, 3, 0.4, 'sine', 24); },
   door: (a) => { tone(a, 196, 2.5, 0.2); tone(a, 294, 2.5, 0.16); tone(a, 392, 3, 0.12); },
 };
 

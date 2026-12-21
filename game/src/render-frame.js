@@ -12,6 +12,7 @@ import { paintRouteOutOfItsSight } from './render-route.js';
 import { lanternLightShapes, lanternIsShining } from './lantern.js';
 import { youCanMakeOutTheGuest } from './guest.js';
 import { hasClearSightline } from './sightlines.js';
+import { flashRevealsBetween } from './storm.js';
 
 export function createFrameRenderer(canvas, plan) {
   const scene = document.createElement('canvas');
@@ -51,7 +52,8 @@ function paintListenerHalfSeen(ctx, state, lanternShapes) {
   const { listener, player } = state;
   if (!listener.awake) return;
   paintListeningRing(ctx, state);
-  if (Math.hypot(listener.x - player.x, listener.y - player.y) > 560 || !hasClearSightline(state.plan, player.x, player.y, listener.x, listener.y)) return;
+  const flashShows = flashRevealsBetween(state, listener, player);
+  if (!flashShows && (Math.hypot(listener.x - player.x, listener.y - player.y) > 560 || !hasClearSightline(state.plan, player.x, player.y, listener.x, listener.y))) return;
   paintListenerSilhouette(ctx, state);
   ctx.save();
   traceEveryLitShape(ctx, state, lanternShapes);
