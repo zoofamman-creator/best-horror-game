@@ -67,14 +67,15 @@ function findNetworkReferences(gameDir: string): string[] {
   return hits;
 }
 
-const HAND_IN_TITLE = 'LAMPBLACK: 13 rooms, 12 lure lamps, 4 keys, 5 lessons, 2 stalkers, 210 s of oil';
+const HAND_IN_TITLE = 'LAMPBLACK: 13 rooms, 12 lure lamps, 4 keys, 5 lessons, 4 stalkers, 210 s of oil, lightning storm';
 
 /** The sentence block that heads the run's console report: what this entry is, for whoever reads the grader log. */
 const DOSSIER_NOTE = [
   'LAMPBLACK - top-down lantern horror on one 2D canvas, no libraries, no network, every picture and sound made in code.',
   'A thirteen-room house in the dark: 12 lure lamps, 4 locks and keys, 8 loose boards, 210 s of oil. Your lantern beam is ray-cast, so walls and cupboards throw real shadows.',
   'The Guest comes to light: an open lantern draws it to you, a match on a room lamp draws it away. Each key teaches it one of 5 lessons; the third wakes the blind Listener, which comes only to sound.',
-  'Screenshots: the beam catching it (IT SEES YOUR LANTERN), a lure working with both stalkers in the room, the death record (THE LAMP IS OUT) and the escape record (OUT BEFORE DAWN), each with a pulse graph and a forensic path.',
+  'Screenshots, each under a lightning bolt: the Guest hunting the lantern with a Ceiling Grin in its hatch, a lure with the Guest, Listener and the Widow in the flash, the death record with the Widow's lunge, and the escape record (OUT BEFORE DAWN), each with a pulse graph and a forensic path.',
+  'Storm: random lightning floods the house through the boarded windows. A strike reveals you to the Guest and the stalkers to you, calls the Widow (seen only in flashes, lunges when close, frozen by your beam), and wakes the Ceiling Grins that lurk in 5 ceiling hatches. Every screenshot shows a bolt.',
   `Title: ${HAND_IN_TITLE}`,
 ];
 
