@@ -29,7 +29,7 @@ The front door has **three locks**. Find the three keys and get back to it.
 - `night.js` the rules of one night; `player.js`, `lantern.js`, `room-lamps.js`, `pickups.js`
 - `guest.js` what draws the Guest; `guest-learning.js` what each key teaches it; `pathfinding.js` how it finds its way
 - `house-plan.js` rooms, doorways, furniture; `sightlines.js` ray casting for light and sight; `safe-route.js` the route that crosses its sight least
-- `render-frame.js` one frame in order; `render-house.js`, `render-furniture.js`, `render-things.js` what lies in the house; `render-light.js` the darkness and the light cut out of it
+- `render-frame.js` one frame in order, ending in grain, a deeper vignette, and a blood-dark heartbeat vignette that tightens and quickens as the Guest closes in; `render-house.js`, `render-furniture.js`, `render-things.js` what lies in the house; `render-light.js` the darkness and the light cut out of it
 - `render-guest.js` the Guest, silhouette and lit; `render-player.js` you; `render-route.js` the route line; `render-tags.js` the labels beside things
 - `hud.js`, `hud-house-map.js`, `hud-parts.js` readouts and the house map; `screens.js` title, death and escape screens; `narration.js` the one line of text
 - `audio.js` sound made with Web Audio; `input.js` keyboard and mouse

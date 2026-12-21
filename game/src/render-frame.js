@@ -91,11 +91,27 @@ function paintGrainAndVignette(renderer, state) {
   for (let y = -oy; y < VIEW_H; y += 192) for (let x = -ox; x < VIEW_W; x += 192) ctx.drawImage(renderer.grain, x, y);
   const vignette = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.4, VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.75);
   vignette.addColorStop(0, 'rgba(0,0,0,0)');
-  vignette.addColorStop(1, 'rgba(0,0,0,0.6)');
+  vignette.addColorStop(1, 'rgba(0,0,0,0.74)'); // deeper corners: the dark is closer than the walls
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  paintDreadNearGuest(ctx, state);
   if (state.jolt > 0.05) { // the frame is quiet, and then not
     ctx.fillStyle = `rgba(244,167,60,${Math.min(0.22, state.jolt * 0.16)})`;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
+}
+
+/** The nearer the Guest, the tighter and redder the edges close in, pulsing like a heartbeat that speeds up. */
+function paintDreadNearGuest(ctx, state) {
+  const { guest, player } = state;
+  const dist = Math.hypot(guest.x - player.x, guest.y - player.y);
+  const near = Math.max(0, Math.min(1, 1 - dist / 260));
+  if (near <= 0.02) return;
+  const beat = Math.pow(Math.max(0, Math.sin(state.time * (3 + near * 7))), 6); // a sharp thump
+  const inner = VIEW_H * (0.5 - 0.22 * near - 0.05 * beat);
+  const dread = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, Math.max(40, inner), VIEW_W / 2, VIEW_H / 2, VIEW_W * 0.62);
+  dread.addColorStop(0, 'rgba(60,0,0,0)');
+  dread.addColorStop(1, `rgba(40,0,0,${Math.min(0.85, 0.3 + near * 0.45 + beat * 0.15)})`);
+  ctx.fillStyle = dread;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 }
